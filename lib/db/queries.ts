@@ -8,8 +8,130 @@ import {
   Product,
   OrderStatus,
   OrderSummary,
+  OrderItemDetail,
   OrderItemInput,
+  OrderItemModifiers,
+  OrderItemModifiersInput,
 } from '@/types/domain';
+import {
+  AVAILABLE_EXTRAS,
+  COMBO_DISCOUNT_CAD,
+  isMainDish,
+} from '@/lib/kiosk/cart';
+
+const EXTRAS_BY_ID = new Map(AVAILABLE_EXTRAS.map((e) => [e.id, e]));
+
+const ORDER_ITEMS_SELECT_SQL = `
+  SELECT oi.id, oi.order_id, oi.product_id, p.name as product_name,
+         oi.quantity, oi.unit_price, oi.subtotal, oi.modifiers,
+         oi.notes, oi.combo_parent_id, oi.status
+  FROM order_items oi
+  JOIN products p ON oi.product_id = p.id
+`;
+
+function normalizeModifiers(raw: unknown): OrderItemModifiers {
+  let parsed: any = raw;
+  if (typeof raw === 'string') {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = null;
+    }
+  }
+  const without = Array.isArray(parsed?.without)
+    ? parsed.without.filter((w: unknown): w is string => typeof w === 'string' && w.trim().length > 0)
+    : [];
+  const extras = Array.isArray(parsed?.extras)
+    ? parsed.extras
+        .filter((e: any) => e && typeof e.id === 'string' && typeof e.name === 'string')
+        .map((e: any) => ({
+          id: e.id,
+          name: e.name,
+          price: Number(e.price) || 0,
+        }))
+    : [];
+  return { without, extras };
+}
+
+function mapOrderItemRow(row: any): OrderItemDetail {
+  return {
+    id: row.id,
+    product_id: row.product_id,
+    product_name: row.product_name,
+    quantity: Number(row.quantity),
+    unit_price: Number(row.unit_price),
+    subtotal: Number(row.subtotal),
+    status: row.status,
+    modifiers: normalizeModifiers(row.modifiers),
+    notes: row.notes || null,
+    combo_parent_id: row.combo_parent_id || null,
+  };
+}
+
+function mapOrderRow(o: any, items: OrderItemDetail[]): OrderSummary {
+  return {
+    id: o.id,
+    order_number: Number(o.order_number),
+    idempotency_key: o.idempotency_key,
+    customer_name: o.customer_name || null,
+    status: o.status,
+    combo_discount: Number(o.combo_discount ?? 0),
+    total_amount: Number(o.total_amount),
+    created_at: new Date(o.created_at).toISOString(),
+    updated_at: new Date(o.updated_at).toISOString(),
+    items,
+  };
+}
+
+function normalizeNotes(notes?: string): string | null {
+  if (typeof notes !== 'string') return null;
+  const trimmed = notes.trim().slice(0, 240);
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function resolveModifiers(input?: OrderItemModifiersInput): {
+  modifiers: OrderItemModifiers;
+  extrasUnitCost: number;
+} {
+  const withoutSet = new Set<string>();
+  if (Array.isArray(input?.without)) {
+    for (const w of input.without) {
+      if (typeof w === 'string') {
+        const cleaned = w.trim().slice(0, 100);
+        if (cleaned) withoutSet.add(cleaned);
+      }
+    }
+  }
+
+  const extrasSnapshots: OrderItemModifiers['extras'] = [];
+  const seenExtras = new Set<string>();
+  let extrasUnitCost = 0;
+
+  if (Array.isArray(input?.extras)) {
+    for (const extraId of input.extras) {
+      if (typeof extraId !== 'string' || seenExtras.has(extraId)) continue;
+      const catalogExtra = EXTRAS_BY_ID.get(extraId);
+      if (!catalogExtra) {
+        throw new Error(`Invalid extra modifier ID: ${extraId}`);
+      }
+      seenExtras.add(extraId);
+      extrasSnapshots.push({
+        id: catalogExtra.id,
+        name: catalogExtra.name,
+        price: catalogExtra.price,
+      });
+      extrasUnitCost = Number((extrasUnitCost + catalogExtra.price).toFixed(2));
+    }
+  }
+
+  return {
+    modifiers: {
+      without: Array.from(withoutSet),
+      extras: extrasSnapshots,
+    },
+    extrasUnitCost,
+  };
+}
 
 export interface CreateOrderParams {
   idempotency_key: string;
@@ -106,7 +228,7 @@ export async function fetchFullOrderByIdempotencyKey(
   idempotencyKey: string
 ): Promise<OrderSummary | null> {
   const orderRes = await client.query(
-    `SELECT id, order_number, idempotency_key, customer_name, status, total_amount, created_at, updated_at
+    `SELECT id, order_number, idempotency_key, customer_name, status, combo_discount, total_amount, created_at, updated_at
      FROM orders
      WHERE idempotency_key = $1`,
     [idempotencyKey]
@@ -116,33 +238,32 @@ export async function fetchFullOrderByIdempotencyKey(
   const o = orderRes.rows[0];
 
   const itemsRes = await client.query(
-    `SELECT oi.id, oi.product_id, p.name as product_name, oi.quantity, oi.unit_price, oi.subtotal, oi.status
-     FROM order_items oi
-     JOIN products p ON oi.product_id = p.id
+    `${ORDER_ITEMS_SELECT_SQL}
      WHERE oi.order_id = $1
-     ORDER BY oi.created_at ASC`,
+     ORDER BY oi.created_at ASC, (oi.combo_parent_id IS NOT NULL) ASC, oi.id ASC`,
     [o.id]
   );
 
-  return {
-    id: o.id,
-    order_number: Number(o.order_number),
-    idempotency_key: o.idempotency_key,
-    customer_name: o.customer_name || null,
-    status: o.status,
-    total_amount: Number(o.total_amount),
-    created_at: new Date(o.created_at).toISOString(),
-    updated_at: new Date(o.updated_at).toISOString(),
-    items: itemsRes.rows.map((i: any) => ({
-      id: i.id,
-      product_id: i.product_id,
-      product_name: i.product_name,
-      quantity: Number(i.quantity),
-      unit_price: Number(i.unit_price),
-      subtotal: Number(i.subtotal),
-      status: i.status,
-    })),
-  };
+  return mapOrderRow(o, itemsRes.rows.map(mapOrderItemRow));
+}
+
+interface ProcessedLineItem {
+  product_id: string;
+  product_name: string;
+  quantity: number;
+  unit_price: number;
+  subtotal: number;
+  modifiers: OrderItemModifiers;
+  notes: string | null;
+  children: Array<{
+    product_id: string;
+    product_name: string;
+    quantity: number;
+    unit_price: number;
+    subtotal: number;
+    modifiers: OrderItemModifiers;
+    notes: string | null;
+  }>;
 }
 
 export async function createOrderAtomic(params: CreateOrderParams): Promise<CreatedOrderResult> {
@@ -159,22 +280,26 @@ export async function createOrderAtomic(params: CreateOrderParams): Promise<Crea
     throw new Error('Order must contain at least one item');
   }
 
-  // 3. Fetch products to calculate authoritative server-side price
-  const productIds = params.items.map((i) => i.product_id);
+  // 3. Collect all parent + combo child product IDs for authoritative server-side pricing
+  const productIdSet = new Set<string>();
+  for (const item of params.items) {
+    productIdSet.add(item.product_id);
+    if (Array.isArray(item.combo_children)) {
+      for (const child of item.combo_children) {
+        if (child?.product_id) productIdSet.add(child.product_id);
+      }
+    }
+  }
+
   const productsRes = await db.query(
     `SELECT id, category_id, name, base_price, is_available FROM products WHERE id = ANY($1::text[])`,
-    [productIds]
+    [Array.from(productIdSet)]
   );
   const productMap = new Map(productsRes.rows.map((p) => [p.id, p]));
 
-  let orderTotal = 0;
-  const processedItems: {
-    product_id: string;
-    product_name: string;
-    quantity: number;
-    unit_price: number;
-    subtotal: number;
-  }[] = [];
+  let grossTotal = 0;
+  let comboDiscount = 0;
+  const processedItems: ProcessedLineItem[] = [];
 
   for (const item of params.items) {
     if (typeof item.quantity !== 'number' || item.quantity <= 0 || !Number.isInteger(item.quantity)) {
@@ -186,9 +311,56 @@ export async function createOrderAtomic(params: CreateOrderParams): Promise<Crea
       throw new Error(`Invalid or unavailable product_id: ${item.product_id}`);
     }
 
-    const unitPrice = Number(prod.base_price);
+    const { modifiers, extrasUnitCost } = resolveModifiers(item.modifiers);
+    const notes = normalizeNotes(item.notes);
+    const unitPrice = Number((Number(prod.base_price) + extrasUnitCost).toFixed(2));
     const subtotal = Number((unitPrice * item.quantity).toFixed(2));
-    orderTotal = Number((orderTotal + subtotal).toFixed(2));
+    grossTotal = Number((grossTotal + subtotal).toFixed(2));
+
+    const processedChildren: ProcessedLineItem['children'] = [];
+    const comboChildren = Array.isArray(item.combo_children) ? item.combo_children : [];
+
+    if (comboChildren.length > 0) {
+      if (!isMainDish(prod.category_id)) {
+        throw new Error(`Product ${prod.id} is not eligible for Combo Criollo`);
+      }
+      if (item.quantity !== 1) {
+        throw new Error('Combo bundle parent lines must have quantity 1');
+      }
+
+      let hasSide = false;
+      let hasDrink = false;
+
+      for (const child of comboChildren) {
+        const childProd = productMap.get(child?.product_id);
+        if (!childProd || !childProd.is_available) {
+          throw new Error(`Invalid or unavailable combo child product_id: ${child?.product_id}`);
+        }
+        if (childProd.category_id === 'sides') hasSide = true;
+        if (childProd.category_id === 'drinks') hasDrink = true;
+
+        const childResolved = resolveModifiers(child.modifiers);
+        const childNotes = normalizeNotes(child.notes);
+        const childUnitPrice = Number((Number(childProd.base_price) + childResolved.extrasUnitCost).toFixed(2));
+        grossTotal = Number((grossTotal + childUnitPrice).toFixed(2));
+
+        processedChildren.push({
+          product_id: childProd.id,
+          product_name: childProd.name,
+          quantity: 1,
+          unit_price: childUnitPrice,
+          subtotal: childUnitPrice,
+          modifiers: childResolved.modifiers,
+          notes: childNotes,
+        });
+      }
+
+      if (!hasSide || !hasDrink) {
+        throw new Error('Combo Criollo requires both 1 side and 1 drink');
+      }
+
+      comboDiscount = Number((comboDiscount + COMBO_DISCOUNT_CAD).toFixed(2));
+    }
 
     processedItems.push({
       product_id: prod.id,
@@ -196,40 +368,22 @@ export async function createOrderAtomic(params: CreateOrderParams): Promise<Crea
       quantity: item.quantity,
       unit_price: unitPrice,
       subtotal,
+      modifiers,
+      notes,
+      children: processedChildren,
     });
   }
 
-  // 3b. Calculate multi-combo discount server-side ($1.50 CAD per complete combo)
-  // 1 main dish (burger, dog or salchipapa) + 1 side (sides category) + 1 drink (drinks category) = 1 combo
-  let totalMains = 0;
-  let sidesCount = 0;
-  let drinksCount = 0;
-
-  for (const item of params.items) {
-    const prod = productMap.get(item.product_id);
-    if (prod) {
-      if (prod.category_id === 'burgers' || prod.category_id === 'dogs' || prod.category_id === 'salchipapas') {
-        totalMains += item.quantity;
-      } else if (prod.category_id === 'sides') {
-        sidesCount += item.quantity;
-      } else if (prod.category_id === 'drinks') {
-        drinksCount += item.quantity;
-      }
-    }
-  }
-
-  const activeCombos = Math.min(totalMains, sidesCount, drinksCount);
-  const comboDiscount = Number((activeCombos * 1.50).toFixed(2));
-  orderTotal = Math.max(0, Number((orderTotal - comboDiscount).toFixed(2)));
+  const orderTotal = Math.max(0, Number((grossTotal - comboDiscount).toFixed(2)));
 
   // 4. Atomic transaction insertion
   return await db.transaction(async (tx) => {
     const orderInsert = await tx.query(
-      `INSERT INTO orders (idempotency_key, customer_name, status, total_amount, created_at, updated_at)
-       VALUES ($1, $2, 'PENDING', $3, NOW(), NOW())
+      `INSERT INTO orders (idempotency_key, customer_name, status, combo_discount, total_amount, created_at, updated_at)
+       VALUES ($1, $2, 'PENDING', $3, $4, NOW(), NOW())
        ON CONFLICT (idempotency_key) DO NOTHING
-       RETURNING id, order_number, idempotency_key, customer_name, status, total_amount, created_at, updated_at`,
-      [params.idempotency_key, params.customer_name || null, orderTotal]
+       RETURNING id, order_number, idempotency_key, customer_name, status, combo_discount, total_amount, created_at, updated_at`,
+      [params.idempotency_key, params.customer_name || null, comboDiscount, orderTotal]
     );
 
     if (orderInsert.rows.length === 0) {
@@ -240,40 +394,71 @@ export async function createOrderAtomic(params: CreateOrderParams): Promise<Crea
 
     const orderRow = orderInsert.rows[0];
     const orderId = orderRow.id;
-    const insertedItems: any[] = [];
+    const insertedItems: OrderItemDetail[] = [];
 
     for (const pItem of processedItems) {
-      const itemInsert = await tx.query(
-        `INSERT INTO order_items (order_id, product_id, quantity, unit_price, subtotal, status, created_at)
-         VALUES ($1, $2, $3, $4, $5, 'PENDING', NOW())
+      const parentInsert = await tx.query(
+        `INSERT INTO order_items (order_id, product_id, quantity, unit_price, subtotal, modifiers, notes, combo_parent_id, status, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NULL, 'PENDING', clock_timestamp())
          RETURNING id`,
-        [orderId, pItem.product_id, pItem.quantity, pItem.unit_price, pItem.subtotal]
+        [
+          orderId,
+          pItem.product_id,
+          pItem.quantity,
+          pItem.unit_price,
+          pItem.subtotal,
+          JSON.stringify(pItem.modifiers),
+          pItem.notes,
+        ]
       );
 
+      const parentId = parentInsert.rows[0].id as string;
       insertedItems.push({
-        id: itemInsert.rows[0].id,
+        id: parentId,
         product_id: pItem.product_id,
         product_name: pItem.product_name,
         quantity: pItem.quantity,
         unit_price: pItem.unit_price,
         subtotal: pItem.subtotal,
         status: 'PENDING',
+        modifiers: pItem.modifiers,
+        notes: pItem.notes,
+        combo_parent_id: null,
       });
+
+      for (const child of pItem.children) {
+        const childInsert = await tx.query(
+          `INSERT INTO order_items (order_id, product_id, quantity, unit_price, subtotal, modifiers, notes, combo_parent_id, status, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, 'PENDING', clock_timestamp())
+           RETURNING id`,
+          [
+            orderId,
+            child.product_id,
+            child.quantity,
+            child.unit_price,
+            child.subtotal,
+            JSON.stringify(child.modifiers),
+            child.notes,
+            parentId,
+          ]
+        );
+
+        insertedItems.push({
+          id: childInsert.rows[0].id,
+          product_id: child.product_id,
+          product_name: child.product_name,
+          quantity: child.quantity,
+          unit_price: child.unit_price,
+          subtotal: child.subtotal,
+          status: 'PENDING',
+          modifiers: child.modifiers,
+          notes: child.notes,
+          combo_parent_id: parentId,
+        });
+      }
     }
 
-    const fullOrder: OrderSummary = {
-      id: orderRow.id,
-      order_number: Number(orderRow.order_number),
-      idempotency_key: orderRow.idempotency_key,
-      customer_name: orderRow.customer_name || null,
-      status: orderRow.status,
-      total_amount: Number(orderRow.total_amount),
-      created_at: new Date(orderRow.created_at).toISOString(),
-      updated_at: new Date(orderRow.updated_at).toISOString(),
-      items: insertedItems,
-    };
-
-    return { order: fullOrder, replayed: false };
+    return { order: mapOrderRow(orderRow, insertedItems), replayed: false };
   });
 }
 
@@ -285,7 +470,7 @@ export async function getKitchenOrders(): Promise<OrderSummary[]> {
   const db = await getDb();
 
   const ordersRes = await db.query(`
-    SELECT id, order_number, idempotency_key, customer_name, status, total_amount, created_at, updated_at
+    SELECT id, order_number, idempotency_key, customer_name, status, combo_discount, total_amount, created_at, updated_at
     FROM orders
     WHERE status IN ('PENDING', 'IN_PREP', 'READY')
     ORDER BY created_at ASC;
@@ -295,39 +480,19 @@ export async function getKitchenOrders(): Promise<OrderSummary[]> {
 
   const orderIds = ordersRes.rows.map((o) => o.id);
   const itemsRes = await db.query(
-    `SELECT oi.id, oi.order_id, oi.product_id, p.name as product_name, oi.quantity, oi.unit_price, oi.subtotal, oi.status
-     FROM order_items oi
-     JOIN products p ON oi.product_id = p.id
+    `${ORDER_ITEMS_SELECT_SQL}
      WHERE oi.order_id = ANY($1::text[])
-     ORDER BY oi.created_at ASC`,
+     ORDER BY oi.created_at ASC, (oi.combo_parent_id IS NOT NULL) ASC, oi.id ASC`,
     [orderIds]
   );
 
-  const itemsByOrder = new Map<string, any[]>();
+  const itemsByOrder = new Map<string, OrderItemDetail[]>();
   for (const row of itemsRes.rows) {
     if (!itemsByOrder.has(row.order_id)) itemsByOrder.set(row.order_id, []);
-    itemsByOrder.get(row.order_id)!.push({
-      id: row.id,
-      product_id: row.product_id,
-      product_name: row.product_name,
-      quantity: Number(row.quantity),
-      unit_price: Number(row.unit_price),
-      subtotal: Number(row.subtotal),
-      status: row.status,
-    });
+    itemsByOrder.get(row.order_id)!.push(mapOrderItemRow(row));
   }
 
-  return ordersRes.rows.map((o: any) => ({
-    id: o.id,
-    order_number: Number(o.order_number),
-    idempotency_key: o.idempotency_key,
-    customer_name: o.customer_name || null,
-    status: o.status,
-    total_amount: Number(o.total_amount),
-    created_at: new Date(o.created_at).toISOString(),
-    updated_at: new Date(o.updated_at).toISOString(),
-    items: itemsByOrder.get(o.id) || [],
-  }));
+  return ordersRes.rows.map((o: any) => mapOrderRow(o, itemsByOrder.get(o.id) || []));
 }
 
 const VALID_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
@@ -380,7 +545,7 @@ export async function updateOrderStatus(
 export async function fetchFullOrderById(orderId: string): Promise<OrderSummary> {
   const db = await getDb();
   const orderRes = await db.query(
-    `SELECT id, order_number, idempotency_key, customer_name, status, total_amount, created_at, updated_at
+    `SELECT id, order_number, idempotency_key, customer_name, status, combo_discount, total_amount, created_at, updated_at
      FROM orders WHERE id = $1`,
     [orderId]
   );
@@ -389,31 +554,11 @@ export async function fetchFullOrderById(orderId: string): Promise<OrderSummary>
   const o = orderRes.rows[0];
 
   const itemsRes = await db.query(
-    `SELECT oi.id, oi.product_id, p.name as product_name, oi.quantity, oi.unit_price, oi.subtotal, oi.status
-     FROM order_items oi
-     JOIN products p ON oi.product_id = p.id
+    `${ORDER_ITEMS_SELECT_SQL}
      WHERE oi.order_id = $1
-     ORDER BY oi.created_at ASC`,
+     ORDER BY oi.created_at ASC, (oi.combo_parent_id IS NOT NULL) ASC, oi.id ASC`,
     [o.id]
   );
 
-  return {
-    id: o.id,
-    order_number: Number(o.order_number),
-    idempotency_key: o.idempotency_key,
-    customer_name: o.customer_name || null,
-    status: o.status,
-    total_amount: Number(o.total_amount),
-    created_at: new Date(o.created_at).toISOString(),
-    updated_at: new Date(o.updated_at).toISOString(),
-    items: itemsRes.rows.map((i: any) => ({
-      id: i.id,
-      product_id: i.product_id,
-      product_name: i.product_name,
-      quantity: Number(i.quantity),
-      unit_price: Number(i.unit_price),
-      subtotal: Number(i.subtotal),
-      status: i.status,
-    })),
-  };
+  return mapOrderRow(o, itemsRes.rows.map(mapOrderItemRow));
 }

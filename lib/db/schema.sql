@@ -33,12 +33,13 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_name VARCHAR(100),
     status VARCHAR(30) NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING', 'IN_PREP', 'READY', 'SERVED', 'CANCELLED')),
+    combo_discount DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (combo_discount >= 0),
     total_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (total_amount >= 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 4. ORDER ITEMS (Líneas de la Comanda con Snapshot de Precio)
+-- 4. ORDER ITEMS (Líneas de la Comanda con Snapshot de Precio, Modificadores y Combos)
 CREATE TABLE IF NOT EXISTS order_items (
     id VARCHAR(100) PRIMARY KEY DEFAULT gen_random_uuid()::text,
     order_id VARCHAR(100) NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
@@ -46,6 +47,9 @@ CREATE TABLE IF NOT EXISTS order_items (
     quantity INT NOT NULL CHECK (quantity > 0),
     unit_price DECIMAL(10, 2) NOT NULL CHECK (unit_price >= 0),
     subtotal DECIMAL(10, 2) NOT NULL CHECK (subtotal >= 0),
+    modifiers JSONB NOT NULL DEFAULT '{"without":[],"extras":[]}'::jsonb,
+    notes TEXT,
+    combo_parent_id VARCHAR(100) REFERENCES order_items(id) ON DELETE CASCADE,
     status VARCHAR(30) NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING', 'IN_PREP', 'READY', 'SERVED', 'CANCELLED')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -56,3 +60,4 @@ CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_combo_parent ON order_items(combo_parent_id);

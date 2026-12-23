@@ -168,7 +168,7 @@ export default function KioskPage() {
 
     setSubmitting(true);
     const idempotencyKey = crypto.randomUUID();
-    const itemsPayload = buildOrderItemsPayload(cart, combosByProduct);
+    const itemsPayload = buildOrderItemsPayload(cart, combosByProduct, itemModifiers);
 
     try {
       const res = await fetch('/api/orders', {

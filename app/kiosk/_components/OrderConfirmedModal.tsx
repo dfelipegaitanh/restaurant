@@ -42,18 +42,43 @@ export function OrderConfirmedModal({ order, countdown, onReset }: OrderConfirme
         </div>
 
         {/* Order Items Preview */}
-        <div className="text-left text-xs text-neutral-300 space-y-1 max-h-36 overflow-y-auto pr-1">
+        <div className="text-left text-xs text-neutral-300 space-y-1.5 max-h-44 overflow-y-auto pr-1">
           <span className="text-[10px] font-mono uppercase text-neutral-500 block mb-1">
             Resumen del Ticket:
           </span>
-          {order.items.map((item, idx) => (
-            <div key={idx} className="flex justify-between py-1 border-b border-white/[0.04]">
-              <span>
-                {item.quantity}x {item.product_name}
-              </span>
-              <span className="font-mono text-neutral-400">${item.subtotal.toFixed(2)}</span>
+          {order.items.map((item) => {
+            const isChild = Boolean(item.combo_parent_id);
+            const mods = item.modifiers;
+            const hasMods = Boolean(mods && (mods.without.length > 0 || mods.extras.length > 0));
+            return (
+              <div
+                key={item.id}
+                className={`py-1 border-b border-white/[0.04] ${isChild ? 'pl-4 text-neutral-400' : ''}`}
+              >
+                <div className="flex justify-between gap-2">
+                  <span>
+                    {isChild ? '↳ ' : ''}
+                    {item.quantity}x {item.product_name}
+                  </span>
+                  <span className="font-mono text-neutral-400">${item.subtotal.toFixed(2)}</span>
+                </div>
+                {hasMods && (
+                  <p className="text-[10px] font-mono text-neutral-400 mt-0.5">
+                    {[
+                      ...(mods?.without || []),
+                      ...(mods?.extras.map((e) => `+${e.name}`) || []),
+                    ].join(' · ')}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          {Number(order.combo_discount ?? 0) > 0 && (
+            <div className="flex justify-between pt-1 text-[11px] font-mono text-emerald-400">
+              <span>Ahorro Combo Criollo</span>
+              <span>-${Number(order.combo_discount).toFixed(2)}</span>
             </div>
-          ))}
+          )}
         </div>
 
         <p className="text-xs text-neutral-400 leading-relaxed">

@@ -29,6 +29,17 @@ export interface CategoryWithProducts extends Category {
   products: Product[];
 }
 
+export interface OrderItemExtraSnapshot {
+  id: string;
+  name: string;
+  price: number;
+}
+
+export interface OrderItemModifiers {
+  without: string[];
+  extras: OrderItemExtraSnapshot[];
+}
+
 export interface OrderItemDetail {
   id: string;
   product_id: string;
@@ -37,6 +48,9 @@ export interface OrderItemDetail {
   unit_price: number;
   subtotal: number;
   status?: OrderStatus;
+  modifiers?: OrderItemModifiers;
+  notes?: string | null;
+  combo_parent_id?: string | null;
 }
 
 export interface OrderSummary {
@@ -45,6 +59,7 @@ export interface OrderSummary {
   idempotency_key: string;
   customer_name?: string | null;
   status: OrderStatus;
+  combo_discount?: number;
   total_amount: number;
   items: OrderItemDetail[];
   created_at: string;
@@ -55,9 +70,23 @@ export interface OrderSummary {
 // REQUEST & RESPONSE DTOs
 // ----------------------------------------------------------------------------
 
+export interface OrderItemModifiersInput {
+  without?: string[];
+  extras?: string[];
+}
+
+export interface ComboChildInput {
+  product_id: string;
+  modifiers?: OrderItemModifiersInput;
+  notes?: string;
+}
+
 export interface OrderItemInput {
   product_id: string;
   quantity: number;
+  modifiers?: OrderItemModifiersInput;
+  notes?: string;
+  combo_children?: ComboChildInput[];
 }
 
 export interface CreateOrderRequest {

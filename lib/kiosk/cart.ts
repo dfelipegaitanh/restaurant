@@ -1,4 +1,4 @@
-import { Product } from '@/types/domain';
+import { OrderItemInput, OrderItemModifiersInput, Product } from '@/types/domain';
 
 export interface ExtraOption {
   id: string;
@@ -145,25 +145,50 @@ export function computeCartTotals(
   };
 }
 
-/** Consolidates main items and attached combo side/drink selections into API order line items. */
+function toModifiersInput(mods?: ItemModifiers): OrderItemModifiersInput | undefined {
+  if (!mods || (mods.without.length === 0 && mods.extras.length === 0)) {
+    return undefined;
+  }
+  return {
+    without: mods.without,
+    extras: mods.extras,
+  };
+}
+
+/** Builds structured API order lines preserving recipe modifiers and explicit parent-child combo bundles. */
 export function buildOrderItemsPayload(
   cart: Map<string, CartEntry>,
-  combosByProduct: Map<string, ComboItemConfig[]>
-): Array<{ product_id: string; quantity: number }> {
-  const consolidated = new Map<string, number>();
+  combosByProduct: Map<string, ComboItemConfig[]>,
+  itemModifiers: Map<string, ItemModifiers>
+): OrderItemInput[] {
+  const payload: OrderItemInput[] = [];
 
   for (const [prodId, entry] of cart.entries()) {
-    consolidated.set(prodId, (consolidated.get(prodId) || 0) + entry.quantity);
+    const modifiers = toModifiersInput(itemModifiers.get(prodId));
+    const rawCombos = isMainDish(entry.product.category_id) ? combosByProduct.get(prodId) || [] : [];
+    const activeCombos = rawCombos.slice(0, entry.quantity);
 
-    const combos = combosByProduct.get(prodId) || [];
-    for (const c of combos) {
-      consolidated.set(c.sideId, (consolidated.get(c.sideId) || 0) + 1);
-      consolidated.set(c.drinkId, (consolidated.get(c.drinkId) || 0) + 1);
+    for (const combo of activeCombos) {
+      payload.push({
+        product_id: prodId,
+        quantity: 1,
+        ...(modifiers ? { modifiers } : {}),
+        combo_children: [
+          { product_id: combo.sideId },
+          { product_id: combo.drinkId },
+        ],
+      });
+    }
+
+    const soloQty = entry.quantity - activeCombos.length;
+    if (soloQty > 0) {
+      payload.push({
+        product_id: prodId,
+        quantity: soloQty,
+        ...(modifiers ? { modifiers } : {}),
+      });
     }
   }
 
-  return Array.from(consolidated.entries()).map(([product_id, quantity]) => ({
-    product_id,
-    quantity,
-  }));
+  return payload;
 }

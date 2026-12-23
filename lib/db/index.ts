@@ -21,7 +21,11 @@ declare global {
   var __dbClientInstance: DbClient | undefined;
   // eslint-disable-next-line no-var
   var __dbInitPromise: Promise<void> | undefined;
+  // eslint-disable-next-line no-var
+  var __dbSchemaVersion: number | undefined;
 }
+
+const CURRENT_SCHEMA_VERSION = 2;
 
 let cachedClient: DbClient | undefined = globalThis.__dbClientInstance;
 
@@ -132,7 +136,7 @@ async function createDbClient(): Promise<DbClient> {
 
 // Automatic Schema & Seed Initialization on First Boot
 async function ensureInitialized(client: DbClient): Promise<void> {
-  if (globalThis.__dbInitPromise) {
+  if (globalThis.__dbInitPromise && globalThis.__dbSchemaVersion === CURRENT_SCHEMA_VERSION) {
     return globalThis.__dbInitPromise;
   }
 
@@ -161,9 +165,20 @@ async function ensureInitialized(client: DbClient): Promise<void> {
 
         console.log('✅ [DB] Auto-initialization completed successfully.');
       }
+
+      // Idempotent incremental migrations for existing databases (PGlite / Postgres)
+      await client.exec(`
+        ALTER TABLE orders ADD COLUMN IF NOT EXISTS combo_discount DECIMAL(10, 2) NOT NULL DEFAULT 0.00;
+        ALTER TABLE order_items ADD COLUMN IF NOT EXISTS modifiers JSONB NOT NULL DEFAULT '{"without":[],"extras":[]}'::jsonb;
+        ALTER TABLE order_items ADD COLUMN IF NOT EXISTS notes TEXT;
+        ALTER TABLE order_items ADD COLUMN IF NOT EXISTS combo_parent_id VARCHAR(100) REFERENCES order_items(id) ON DELETE CASCADE;
+        CREATE INDEX IF NOT EXISTS idx_order_items_combo_parent ON order_items(combo_parent_id);
+      `);
+      globalThis.__dbSchemaVersion = CURRENT_SCHEMA_VERSION;
     } catch (err) {
       console.error('❌ [DB] Error during auto-initialization:', err);
       globalThis.__dbInitPromise = undefined;
+      globalThis.__dbSchemaVersion = undefined;
       throw err;
     }
   })();
