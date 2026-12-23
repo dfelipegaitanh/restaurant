@@ -8,9 +8,10 @@ INSERT INTO categories (id, name, display_order, is_active) VALUES
 ('burgers', 'Hamburguesas Criollas', 1, true),
 ('dogs', 'Perros Calientes Salvajes', 2, true),
 ('salchipapas', 'Salchipapas Monumentales', 3, true),
-('sides', 'Acompañamientos & Entradas', 4, true),
-('drinks', 'Bebidas Artesanales', 5, true),
-('desserts', 'Postres Rápidos', 6, true)
+('pizzas', 'Pizzas Carnívoras', 4, true),
+('sides', 'Acompañamientos & Entradas', 5, true),
+('drinks', 'Bebidas Artesanales', 6, true),
+('desserts', 'Postres Rápidos', 7, true)
 ON CONFLICT (id) DO UPDATE SET 
   name = EXCLUDED.name,
   display_order = EXCLUDED.display_order,
@@ -70,6 +71,18 @@ INSERT INTO products (id, category_id, name, description, base_price, image_url,
 ('salchipapa-cartagenera', 'salchipapas', 'Salchipapa Cartagenera Posta Negra & Suero', 'Papas rústicas y trozos de patacón crocante, salchicha ahumada, lascas finas de posta negra cartagenera en su salsa oscura, cubos dorados de queso costeño frito, cebolla encurtida y abundante suero costeño al cebollino.', 22.50, '/images/products/salchipapa-cartagenera.jpeg', true),
 ('salchipapa-pollo-bbq', 'salchipapas', 'Salchipapa Pollo Crispy BBQ Panela & Queso', 'Cama de papas rústicas crocantes, salchicha americana dorada, tiras delgadas de pechuga crispy marinada en suero bañadas en BBQ de panela y naranja agria, salsa cremosa de cuatro quesos fundidos y cebollino fresco.', 19.50, '/images/products/salchipapa-pollo-bbq.jpeg', true),
 ('salchipapa-bogotana-mixta', 'salchipapas', 'Salchipapa Bogotana Especial (Carne y/o Pollo)', 'La clásica bogotana elevada: papas rústicas en cascos, salchicha americana dorada, fajitas delgadas de carne de res y/o pollo en adobo brasa de cerveza negra y mostaza, queso mozzarella fundido al soplete, tártara de la casa y piña calada.', 18.50, '/images/products/salchipapa-bogotana-mixta.jpeg', true),
+
+-- Pizzas Carnívoras (0 cebolla, 0 piña, 0 veggie)
+('pizza-pepperoni-doble', 'pizzas', 'La Doble Pepperoni Crocante', 'Masa artesanal clásica, salsa pomodoro sin cebolla, mozzarella fundida, doble capa de pepperoni en copas crocantes, parmesano y salsa rosada de la casa para los bordes.', 19.50, '/images/products/pizza-pepperoni-doble.jpeg', true),
+('pizza-tres-carnes-colombiana', 'pizzas', 'La Colombiana Tres Carnes', 'Masa artesanal clásica, pomodoro sin cebolla, mozzarella y doble crema, carne molida Angus adobada, chorizo santarrosano, tocineta ahumada y salsa rosada de la casa.', 22.50, '/images/products/pizza-tres-carnes-colombiana.jpeg', true),
+('pizza-chicharron-bbq', 'pizzas', 'La Chicharronera BBQ Panela', 'Masa artesanal clásica, BBQ de panela y naranja agria, mozzarella, tiras delgadas de chicharrón crocante, tocineta ahumada, queso costeño rallado y emulsión de ajo asado.', 22.50, '/images/products/pizza-chicharron-bbq.jpeg', true),
+('pizza-pollo-tocineta-blanca', 'pizzas', 'La Pollo Crispy, Tocineta & Cuatro Quesos', 'Pizza blanca cremosa con salsa de cuatro quesos, mozzarella, tiras delgadas de pechuga crispy marinada en suero, tocineta crocante y borde de mantequilla de ajo y parmesano.', 21.50, '/images/products/pizza-pollo-tocineta-blanca.jpeg', true),
+('pizza-carne-desmechada-rosada', 'pizzas', 'La Carne Desmechada & Salsa Rosada', 'Masa clásica de borde alto, pomodoro sin cebolla, mozzarella y doble crema, carne de res desmechada especiada e hilos generosos de salsa rosada de la casa.', 22.00, '/images/products/pizza-carne-desmechada-rosada.jpeg', true),
+('pizza-salami-jamon-provolone', 'pizzas', 'La Italiana Cuatro Embutidos', 'Masa fina crocante, pomodoro sin cebolla, mozzarella y provolone, pepperoni, salami genovés, jamón ahumado, tocineta crocante y orégano.', 21.00, '/images/products/pizza-salami-jamon-provolone.jpeg', true),
+('pizza-llanera-al-barril', 'pizzas', 'La Llanera Carne al Barril & Siete Cueros', 'Masa a la piedra, pomodoro sin cebolla, queso siete cueros y mozzarella, láminas delgadas de punta de anca y bondiola al adobo brasa y salsa rosada de la casa.', 24.00, '/images/products/pizza-llanera-al-barril.jpeg', true),
+('pizza-chorizo-butifarra', 'pizzas', 'La Parrillera Chorizo & Butifarra', 'Masa fina con borde de mantequilla de ajo, pomodoro sin cebolla, mozzarella, chorizo santarrosano, butifarra de Soledad dorada, cubitos de queso costeño y salsa rosada.', 22.50, '/images/products/pizza-chorizo-butifarra.jpeg', true),
+('pizza-pulled-pork-cheddar', 'pizzas', 'La Cerdo Ahumado & Queso Cheddar', 'Masa esponjosa, BBQ de panela y naranja agria, cerdo desmechado ahumado, queso cheddar madurado, mozzarella, tocineta crocante y salsa rosada de la casa.', 23.00, '/images/products/pizza-pulled-pork-cheddar.jpeg', true),
+('pizza-borde-queso-suprema', 'pizzas', 'La Suprema Borde Relleno (5 Carnes)', 'Masa esponjosa con borde relleno de mozzarella y doble crema pintado en mantequilla de ajo, pomodoro, pepperoni, jamón, carne Angus, chorizo, tocineta y salsa rosada de la casa.', 25.50, '/images/products/pizza-borde-queso-suprema.jpeg', true),
 
 -- Acompañamientos
 ('papas-rusticas', 'sides', 'Papas Rústicas de la Casa (Estándar)', 'Papas cortadas en gajos con cáscara, doble cocción crocante, sazonadas con flor de sal marina y páprika ahumada.', 5.50, '/images/products/papas-rusticas.jpeg', true),

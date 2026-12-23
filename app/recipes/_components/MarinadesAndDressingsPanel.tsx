@@ -5,18 +5,29 @@ import Link from 'next/link';
 import type { SauceOrMarinade } from '@/types/recipes';
 
 interface MarinadesAndDressingsPanelProps {
+  doughs?: SauceOrMarinade[];
   marinades: SauceOrMarinade[];
   dressings: SauceOrMarinade[];
 }
 
 function SauceCard({ item }: { item: SauceOrMarinade }) {
+  const isDough = item.kind === 'masa';
   const isMarinade = item.kind === 'adobo';
-  const accentBorder = isMarinade
+  const accentBorder = isDough
+    ? 'border-orange-500/25 hover:border-orange-500/45'
+    : isMarinade
     ? 'border-amber-500/25 hover:border-amber-500/45'
     : 'border-emerald-500/25 hover:border-emerald-500/45';
-  const badgeStyle = isMarinade
+  const badgeStyle = isDough
+    ? 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+    : isMarinade
     ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
     : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+  const badgeLabel = isDough
+    ? '🥖 Masa artesanal'
+    : isMarinade
+    ? '🧂 Adobo / Marinado'
+    : '🥣 Aderezo / Salsa';
 
   return (
     <article
@@ -36,7 +47,7 @@ function SauceCard({ item }: { item: SauceOrMarinade }) {
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${badgeStyle}`}>
-            {isMarinade ? '🧂 Adobo / Marinado' : '🥣 Aderezo / Salsa'}
+            {badgeLabel}
           </span>
           {item.restTime && (
             <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.05] text-neutral-300 border border-white/[0.08]">
@@ -81,7 +92,11 @@ function SauceCard({ item }: { item: SauceOrMarinade }) {
             <li key={`${item.id}-step-${idx}`} className="flex gap-2.5 text-xs sm:text-sm text-neutral-200 leading-relaxed">
               <span
                 className={`w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5 ${
-                  isMarinade ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'
+                  isDough
+                    ? 'bg-orange-500/20 text-orange-300'
+                    : isMarinade
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : 'bg-emerald-500/20 text-emerald-300'
                 }`}
               >
                 {idx + 1}
@@ -103,10 +118,11 @@ function SauceCard({ item }: { item: SauceOrMarinade }) {
 
 /** Side-by-side breakdown separating marinades (adobos) and sauces/dressings (aderezos). */
 export function MarinadesAndDressingsPanel({
+  doughs = [],
   marinades,
   dressings,
 }: MarinadesAndDressingsPanelProps) {
-  if (marinades.length === 0 && dressings.length === 0) {
+  if (doughs.length === 0 && marinades.length === 0 && dressings.length === 0) {
     return null;
   }
 
@@ -118,10 +134,10 @@ export function MarinadesAndDressingsPanel({
             Sabor de la casa
           </span>
           <h2 className="text-2xl sm:text-3xl font-serif text-white mt-0.5">
-            Adobos, marinados y aderezos
+            {doughs.length > 0 ? 'Masas, adobos y salsas' : 'Adobos, marinados y aderezos'}
           </h2>
           <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Prepáralos antes de prender la sartén principal. Casi todos se pueden hacer con horas o días de anticipación y guardar en la nevera.
+            Prepáralos antes de prender la sartén o el horno. Casi todos se pueden hacer con horas o días de anticipación y guardar en la nevera.
           </p>
         </div>
         <Link
@@ -131,6 +147,20 @@ export function MarinadesAndDressingsPanel({
           Ver todas en Salsas & Bases →
         </Link>
       </div>
+
+      {doughs.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-sm font-mono uppercase tracking-wider text-orange-300 flex items-center gap-2">
+            <span>🥖</span>
+            <span>Masas Artesanales ({doughs.length})</span>
+          </h3>
+          <div className={`grid gap-4 ${doughs.length > 1 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
+            {doughs.map((item) => (
+              <SauceCard key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {marinades.length > 0 && (

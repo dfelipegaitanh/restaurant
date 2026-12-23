@@ -49,6 +49,7 @@ export const EXCLUSIONS_BY_CATEGORY: Record<string, string[]> = {
   burgers: ['Sin Cebolla', 'Sin Tomate', 'Sin Salsas', 'Sin Lechuga'],
   dogs: ['Sin Ripio de Papa', 'Sin Piña Calada', 'Sin Salsas', 'Sin Tocineta'],
   salchipapas: ['Sin Salsa Tártara', 'Sin Piña', 'Sin Hogao', 'Sin Suero'],
+  pizzas: ['Sin Salsa Rosada', 'Sin Mantequilla de Ajo', 'Sin Tocineta', 'Sin Queso Extra'],
   default: ['Sin Salsas', 'Sin Cebolla'],
 };
 

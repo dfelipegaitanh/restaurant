@@ -40,14 +40,18 @@ export function RecipeDetailView({
   } = useRecipeChecklist(recipe.productId);
   const timer = useStepTimer();
 
-  const hasSauces = recipe.marinades.length > 0 || recipe.dressings.length > 0;
+  const doughs = recipe.doughs || [];
+  const hasSauces = doughs.length > 0 || recipe.marinades.length > 0 || recipe.dressings.length > 0;
 
   const tabs: Array<{ id: SectionTab; label: string; show: boolean }> = [
     { id: 'all', label: 'Vista completa', show: true },
     { id: 'ingredientes', label: `Ingredientes (${recipe.ingredients.length})`, show: true },
     {
       id: 'salsas',
-      label: `Adobos y aderezos (${recipe.marinades.length + recipe.dressings.length})`,
+      label:
+        doughs.length > 0
+          ? `Masas, adobos y salsas (${doughs.length + recipe.marinades.length + recipe.dressings.length})`
+          : `Adobos y aderezos (${recipe.marinades.length + recipe.dressings.length})`,
       show: hasSauces,
     },
     { id: 'coccion', label: `Cocción (${recipe.cookingSteps.length} pasos)`, show: true },
@@ -145,6 +149,7 @@ export function RecipeDetailView({
 
           {showSection('salsas') && hasSauces && (
             <MarinadesAndDressingsPanel
+              doughs={doughs}
               marinades={recipe.marinades}
               dressings={recipe.dressings}
             />

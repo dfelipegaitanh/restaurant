@@ -8,6 +8,7 @@ import { SHARED_BASES } from './data/shared-bases.ts';
 import { BURGER_RECIPES } from './data/burgers.ts';
 import { DOG_RECIPES } from './data/dogs.ts';
 import { SALCHIPAPA_RECIPES } from './data/salchipapas.ts';
+import { PIZZA_RECIPES } from './data/pizzas.ts';
 import { SIDE_RECIPES } from './data/sides.ts';
 import { DRINK_RECIPES } from './data/drinks.ts';
 import { DESSERT_RECIPES } from './data/desserts.ts';
@@ -30,6 +31,12 @@ export const RECIPE_CATEGORIES: RecipeCategoryMeta[] = [
     name: 'Salchipapas Monumentales',
     icon: '🍟',
     description: 'Doble cocción de papa, chicharrón, carnes y baños de queso.',
+  },
+  {
+    id: 'pizzas',
+    name: 'Pizzas Carnívoras',
+    icon: '🍕',
+    description: 'Masas artesanales, pomodoro sin cebolla, puras carnes, quesos y salsa rosada.',
   },
   {
     id: 'sides',
@@ -63,6 +70,7 @@ export const ALL_RECIPES: RecipeGuide[] = [
   ...BURGER_RECIPES,
   ...DOG_RECIPES,
   ...SALCHIPAPA_RECIPES,
+  ...PIZZA_RECIPES,
   ...SIDE_RECIPES,
   ...DRINK_RECIPES,
   ...DESSERT_RECIPES,
@@ -114,6 +122,7 @@ export function filterRecipes(options: RecipeFilterOptions = {}): RecipeGuide[] 
       recipe.subtitle,
       recipe.categoryName,
       ...recipe.ingredients.map((i) => i.name),
+      ...(recipe.doughs || []).map((d) => d.name),
       ...recipe.marinades.map((m) => m.name),
       ...recipe.dressings.map((d) => d.name),
     ];

@@ -18,6 +18,7 @@ interface CookingTimelineProps {
 
 const PHASE_LABELS: Record<RecipePhase, string> = {
   'mise-en-place': 'Alistamiento',
+  masa: 'Masa',
   adobo: 'Adobo / Marinado',
   aderezo: 'Aderezo / Salsa',
   coccion: 'Cocción',

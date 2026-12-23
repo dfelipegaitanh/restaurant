@@ -7,7 +7,7 @@ import type { RecipeGuide } from '@/types/recipes';
 import { RecipesNavbar } from '../_components/RecipesNavbar';
 import { SauceQuickHoverCard } from '../_components/SauceQuickHoverCard';
 
-type BaseKindFilter = 'ALL' | 'adobo' | 'aderezo';
+type BaseKindFilter = 'ALL' | 'masa' | 'adobo' | 'aderezo';
 
 function normalizeText(value: string): string {
   return value
@@ -25,7 +25,7 @@ export default function RecipesBasesPage() {
   const recipesByBaseId = useMemo(() => {
     const map = new Map<string, RecipeGuide[]>();
     for (const recipe of ALL_RECIPES) {
-      for (const base of [...recipe.marinades, ...recipe.dressings]) {
+      for (const base of [...(recipe.doughs || []), ...recipe.marinades, ...recipe.dressings]) {
         const list = map.get(base.id) || [];
         if (!list.some((r) => r.productId === recipe.productId)) {
           list.push(recipe);
@@ -37,13 +37,15 @@ export default function RecipesBasesPage() {
   }, []);
 
   const counts = useMemo(() => {
+    let masas = 0;
     let adobos = 0;
     let aderezos = 0;
     for (const base of ALL_SHARED_BASES) {
-      if (base.kind === 'adobo') adobos += 1;
+      if (base.kind === 'masa') masas += 1;
+      else if (base.kind === 'adobo') adobos += 1;
       else aderezos += 1;
     }
-    return { total: ALL_SHARED_BASES.length, adobos, aderezos };
+    return { total: ALL_SHARED_BASES.length, masas, adobos, aderezos };
   }, []);
 
   const filteredBases = useMemo(() => {
@@ -113,6 +115,7 @@ export default function RecipesBasesPage() {
             <div className="flex items-center gap-1.5 flex-wrap">
               {([
                 { id: 'ALL', label: `Todas (${counts.total})` },
+                { id: 'masa', label: `🥖 Masas (${counts.masas})` },
                 { id: 'adobo', label: `🧂 Adobos (${counts.adobos})` },
                 { id: 'aderezo', label: `🥣 Aderezos y Salsas (${counts.aderezos})` },
               ] as const).map((option) => (
@@ -155,6 +158,7 @@ export default function RecipesBasesPage() {
         {filteredBases.length > 0 ? (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sauce-trigger-group">
             {filteredBases.map((base) => {
+              const isDough = base.kind === 'masa';
               const isMarinade = base.kind === 'adobo';
               const usedIn = recipesByBaseId.get(base.id) || [];
 
@@ -162,7 +166,9 @@ export default function RecipesBasesPage() {
                 <article
                   key={base.id}
                   className={`rounded-2xl bg-[#111114] border p-4 sm:p-5 flex flex-col gap-4 transition-colors ${
-                    isMarinade
+                    isDough
+                      ? 'border-orange-500/20 hover:border-orange-500/40'
+                      : isMarinade
                       ? 'border-amber-500/20 hover:border-amber-500/40'
                       : 'border-emerald-500/20 hover:border-emerald-500/40'
                   }`}
@@ -174,12 +180,18 @@ export default function RecipesBasesPage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
-                          isMarinade
+                          isDough
+                            ? 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+                            : isMarinade
                             ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
                             : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                         }`}
                       >
-                        {isMarinade ? '🧂 Adobo / Marinado' : '🥣 Aderezo / Salsa'}
+                        {isDough
+                          ? '🥖 Masa artesanal'
+                          : isMarinade
+                          ? '🧂 Adobo / Marinado'
+                          : '🥣 Aderezo / Salsa'}
                       </span>
                       {base.restTime && (
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.05] text-neutral-300 border border-white/[0.08]">

@@ -4,15 +4,16 @@
 
 **Imágenes faltantes para lanzar `/recipes`: `0`.**
 
-### 1. Catálogo de platos — **58 / 58** (`public/images/products/<productId>.jpeg`)
+### 1. Catálogo de platos — **68 / 68** (`public/images/products/<productId>.jpeg`)
 - **Hamburguesas Criollas:** 16 / 16 imágenes (`11` originales + `5` nuevas)
 - **Perros Calientes Salvajes:** 15 / 15 imágenes (`10` originales + `5` nuevas)
 - **Salchipapas Monumentales:** 16 / 16 imágenes (`10` originales + `6` nuevas, incl. `salchipapa-bogotana-mixta`)
+- **Pizzas Carnívoras:** 10 / 10 imágenes (0 cebolla, 0 piña, 0 veggie)
 - **Acompañamientos & Entradas:** 4 / 4 imágenes existentes
 - **Bebidas Artesanales:** 5 / 5 imágenes existentes
 - **Postres Rápidos:** 2 / 2 imágenes existentes
 
-### 2. Fotos de apoyo para salsas, adobos y bases — **25 / 25** (`public/images/bases/<id>.jpeg`)
+### 2. Fotos de apoyo para salsas, adobos, masas y bases — **30 / 30** (`public/images/bases/<id>.jpeg`)
 Todas las bases centralizadas en `lib/recipes/data/shared-bases.ts` incluyen foto de referencia visual y tarjeta emergente de receta rápida (`SauceQuickHoverCard`) al hacer hover, foco o toque:
 - `hogao-campesino.jpeg`
 - `tartara-casa.jpeg`
@@ -39,6 +40,11 @@ Todas las bases centralizadas en `lib/recipes/data/shared-bases.ts` incluyen fot
 - `mayo-trufa-cilantro.jpeg`
 - `dulce-moras-septima.jpeg`
 - `adobo-brutal-salchipapa.jpeg`
+- `salsa-rosada-casa.jpeg`
+- `salsa-pomodoro-pizza.jpeg`
+- `mantequilla-ajo-bordes.jpeg`
+- `masa-clasica-pizza.jpeg`
+- `masa-borde-queso.jpeg`
 
 ---
 

@@ -16,6 +16,7 @@ export type IngredientGroup =
 
 export type RecipePhase =
   | 'mise-en-place'
+  | 'masa'
   | 'adobo'
   | 'aderezo'
   | 'coccion'
@@ -38,7 +39,7 @@ export interface SauceIngredient {
 export interface SauceOrMarinade {
   id: string;
   name: string;
-  kind: 'adobo' | 'aderezo';
+  kind: 'adobo' | 'aderezo' | 'masa';
   imageUrl?: string;
   yield: string;
   restTime?: string;
@@ -91,6 +92,7 @@ export interface RecipeGuide {
   equipment: string[];
   safetyNote?: string;
   ingredients: RecipeIngredient[];
+  doughs?: SauceOrMarinade[];
   marinades: SauceOrMarinade[];
   dressings: SauceOrMarinade[];
   cookingSteps: CookingStep[];

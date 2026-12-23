@@ -23,6 +23,7 @@ export function SauceQuickHoverCard({
 
   const rawId = useId();
   const popoverId = `sauce-pop-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const isDough = item.kind === 'masa';
   const isMarinade = item.kind === 'adobo';
 
   const triggerAttrs = {
@@ -40,9 +41,13 @@ export function SauceQuickHoverCard({
     popovertargetaction: 'hide',
   } as Record<string, string>;
 
-  const badgeTone = isMarinade
+  const badgeTone = isDough
+    ? 'bg-orange-500/20 text-orange-300 border-orange-500/35'
+    : isMarinade
     ? 'bg-amber-500/20 text-amber-300 border-amber-500/35'
     : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35';
+  const kindEmoji = isDough ? '🥖' : isMarinade ? '🧂' : '🥣';
+  const kindLabel = isDough ? 'Masa' : isMarinade ? 'Adobo' : 'Aderezo';
 
   return (
     <span className={variant === 'thumbnail' ? 'block w-full' : 'inline-flex'}>
@@ -54,7 +59,9 @@ export function SauceQuickHoverCard({
           variant === 'thumbnail'
             ? 'group/sauce relative block w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#18181b] border border-white/[0.08] hover:border-amber-400/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 transition-all text-left cursor-pointer'
             : `group/sauce inline-flex items-center gap-2 min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[#0c0c10] border ${
-                isMarinade
+                isDough
+                  ? 'border-orange-500/25 hover:border-orange-400/55'
+                  : isMarinade
                   ? 'border-amber-500/25 hover:border-amber-400/55'
                   : 'border-emerald-500/25 hover:border-emerald-400/55'
               } text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 cursor-pointer`
@@ -71,7 +78,7 @@ export function SauceQuickHoverCard({
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-3xl">
-                {isMarinade ? '🧂' : '🥣'}
+                {kindEmoji}
               </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
@@ -91,7 +98,7 @@ export function SauceQuickHoverCard({
               />
             ) : (
               <span className="w-7 h-7 rounded-lg bg-white/[0.06] flex items-center justify-center text-sm shrink-0">
-                {isMarinade ? '🧂' : '🥣'}
+                {kindEmoji}
               </span>
             )}
             <span className="flex flex-col leading-tight min-w-0">
@@ -100,10 +107,14 @@ export function SauceQuickHoverCard({
               </span>
               <span
                 className={`text-[10px] font-mono ${
-                  isMarinade ? 'text-amber-300/85' : 'text-emerald-300/85'
+                  isDough
+                    ? 'text-orange-300/85'
+                    : isMarinade
+                    ? 'text-amber-300/85'
+                    : 'text-emerald-300/85'
                 }`}
               >
-                {isMarinade ? 'Adobo' : 'Aderezo'}
+                {kindLabel}
               </span>
             </span>
             <span
@@ -130,7 +141,7 @@ export function SauceQuickHoverCard({
               <span
                 className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border backdrop-blur-md ${badgeTone}`}
               >
-                {isMarinade ? '🧂 Adobo' : '🥣 Aderezo'}
+                {kindEmoji} {kindLabel}
               </span>
             </div>
             <button
@@ -210,7 +221,9 @@ export function SauceQuickHoverCard({
                 >
                   <span
                     className={`w-4 h-4 rounded-full text-[10px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5 ${
-                      isMarinade
+                      isDough
+                        ? 'bg-orange-500/20 text-orange-300'
+                        : isMarinade
                         ? 'bg-amber-500/20 text-amber-300'
                         : 'bg-emerald-500/20 text-emerald-300'
                     }`}

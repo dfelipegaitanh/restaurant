@@ -25,7 +25,7 @@ declare global {
   var __dbSchemaVersion: number | undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 4;
+const CURRENT_SCHEMA_VERSION = 5;
 
 let cachedClient: DbClient | undefined = globalThis.__dbClientInstance;
 
