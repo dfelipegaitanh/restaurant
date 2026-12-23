@@ -80,8 +80,8 @@ export default function HomePage() {
       </header>
 
       {/* Core Stations Grid */}
-      <section className="max-w-5xl mx-auto w-full px-6 py-6 space-y-8 flex-1">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section className="max-w-6xl mx-auto w-full px-6 py-6 space-y-8 flex-1">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Kiosk Card */}
           <Link
             href="/kiosk"
@@ -142,6 +142,38 @@ export default function HomePage() {
               <span className="text-neutral-500 font-mono">SSE en Tiempo Real</span>
               <span className="text-amber-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-medium">
                 Abrir Cocina →
+              </span>
+            </div>
+          </Link>
+
+          {/* Recipes Manual Card */}
+          <Link
+            href="/recipes"
+            className="group relative p-8 rounded-2xl bg-gradient-to-b from-emerald-500/[0.07] to-transparent border border-emerald-500/20 hover:border-emerald-500/50 transition-all duration-300 flex flex-col justify-between shadow-2xl overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-colors pointer-events-none" />
+
+            <div className="space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-3xl group-hover:scale-105 transition-transform duration-300">
+                📖
+              </div>
+              <div className="space-y-2">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-semibold">
+                  Manual de Preparación
+                </span>
+                <h2 className="text-2xl font-serif font-medium text-white group-hover:text-emerald-200 transition-colors">
+                  Manual de Recetas (/recipes)
+                </h2>
+                <p className="text-xs md:text-sm text-neutral-400 leading-relaxed font-light">
+                  Guía visual paso a paso para los 42 platos: adobos, aderezos de la casa, tiempos con temporizador, señales visuales de cocción y emplatado por capas.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-white/[0.06] flex items-center justify-between text-xs">
+              <span className="text-neutral-500 font-mono">42 Platos Paso a Paso</span>
+              <span className="text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-medium">
+                Abrir Manual →
               </span>
             </div>
           </Link>
