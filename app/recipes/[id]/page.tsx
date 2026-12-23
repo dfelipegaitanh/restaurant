@@ -1,6 +1,10 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { getRecipeByProductId, getRecipesByCategory } from '@/lib/recipes';
+import {
+  buildRecipesQuerySuffix,
+  getRecipeByProductId,
+  getRecipesByCategory,
+} from '@/lib/recipes';
 import { RecipeDetailView } from '../_components/RecipeDetailView';
 
 export async function generateMetadata(context: {
@@ -21,13 +25,20 @@ export async function generateMetadata(context: {
 
 export default async function RecipeDetailPage(context: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ category?: string; difficulty?: string; q?: string }>;
 }) {
-  const { id } = await context.params;
+  const [{ id }, query] = await Promise.all([context.params, context.searchParams]);
   const recipe = getRecipeByProductId(id);
 
   if (!recipe) {
     notFound();
   }
+
+  const returnQuerySuffix = buildRecipesQuerySuffix({
+    categoryId: typeof query.category === 'string' ? query.category : undefined,
+    difficulty: typeof query.difficulty === 'string' ? query.difficulty : undefined,
+    query: typeof query.q === 'string' ? query.q : undefined,
+  });
 
   const siblings = getRecipesByCategory(recipe.categoryId);
   const currentIndex = siblings.findIndex((item) => item.productId === recipe.productId);
@@ -42,6 +53,7 @@ export default async function RecipeDetailPage(context: {
       recipe={recipe}
       prevRecipe={prevRecipe}
       nextRecipe={nextRecipe}
+      returnQuerySuffix={returnQuerySuffix}
     />
   );
 }

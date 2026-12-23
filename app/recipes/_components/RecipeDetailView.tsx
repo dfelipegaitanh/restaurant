@@ -18,6 +18,7 @@ interface RecipeDetailViewProps {
   recipe: RecipeGuide;
   prevRecipe: RecipeGuide | null;
   nextRecipe: RecipeGuide | null;
+  returnQuerySuffix?: string;
 }
 
 /** Client orchestrator for an individual recipe manual page. */
@@ -25,6 +26,7 @@ export function RecipeDetailView({
   recipe,
   prevRecipe,
   nextRecipe,
+  returnQuerySuffix = '',
 }: RecipeDetailViewProps) {
   const [activeTab, setActiveTab] = useState<SectionTab>('all');
   const {
@@ -54,15 +56,18 @@ export function RecipeDetailView({
 
   const showSection = (id: SectionTab) => activeTab === 'all' || activeTab === id;
 
+  const backToCatalogHref = `/recipes${returnQuerySuffix}`;
+
   return (
     <div className="min-h-screen bg-[#09090b] text-neutral-200 flex flex-col">
-      <RecipesNavbar subtitle={recipe.categoryName} />
+      <RecipesNavbar subtitle={recipe.categoryName} recipesHref={backToCatalogHref} />
 
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-8 flex-1">
         <RecipeHeroHeader
           recipe={recipe}
           servingsMultiplier={servingsMultiplier}
           onMultiplierChange={setMultiplier}
+          backHref={backToCatalogHref}
         />
 
         {/* Quick View Tabs */}
@@ -169,6 +174,7 @@ export function RecipeDetailView({
           prevRecipe={prevRecipe}
           nextRecipe={nextRecipe}
           onResetProgress={resetProgress}
+          querySuffix={returnQuerySuffix}
         />
       </main>
 

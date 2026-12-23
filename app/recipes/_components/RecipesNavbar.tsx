@@ -6,10 +6,14 @@ import { usePathname } from 'next/navigation';
 
 interface RecipesNavbarProps {
   subtitle?: string;
+  recipesHref?: string;
 }
 
 /** Sticky navigation bar shared across the /recipes catalog, bases library, and detail views. */
-export function RecipesNavbar({ subtitle = 'Manual de Cocina' }: RecipesNavbarProps) {
+export function RecipesNavbar({
+  subtitle = 'Manual de Cocina',
+  recipesHref = '/recipes',
+}: RecipesNavbarProps) {
   const pathname = usePathname();
   const isBasesPage = pathname?.startsWith('/recipes/bases');
   const isRecipesCatalog = pathname === '/recipes' || (pathname?.startsWith('/recipes/') && !isBasesPage);
@@ -57,7 +61,7 @@ export function RecipesNavbar({ subtitle = 'Manual de Cocina' }: RecipesNavbarPr
             Cocina
           </Link>
           <Link
-            href="/recipes"
+            href={recipesHref}
             className={`px-3 py-2 min-h-[40px] rounded-lg font-medium flex items-center shrink-0 border transition-colors ${
               isRecipesCatalog
                 ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'

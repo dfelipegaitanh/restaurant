@@ -9,6 +9,7 @@ interface BeginnerTipsBoxProps {
   prevRecipe: RecipeGuide | null;
   nextRecipe: RecipeGuide | null;
   onResetProgress: () => void;
+  querySuffix?: string;
 }
 
 /** Final beginner notes, progress reset button, and sibling recipe navigation. */
@@ -17,6 +18,7 @@ export function BeginnerTipsBox({
   prevRecipe,
   nextRecipe,
   onResetProgress,
+  querySuffix = '',
 }: BeginnerTipsBoxProps) {
   return (
     <section className="space-y-6 pt-2">
@@ -57,7 +59,7 @@ export function BeginnerTipsBox({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {prevRecipe ? (
           <Link
-            href={`/recipes/${prevRecipe.productId}`}
+            href={`/recipes/${prevRecipe.productId}${querySuffix}`}
             className="rounded-2xl bg-[#111114] border border-white/[0.08] hover:border-amber-500/40 p-4 flex items-center gap-3.5 transition-colors group"
           >
             <img
@@ -78,7 +80,7 @@ export function BeginnerTipsBox({
 
         {nextRecipe && (
           <Link
-            href={`/recipes/${nextRecipe.productId}`}
+            href={`/recipes/${nextRecipe.productId}${querySuffix}`}
             className="rounded-2xl bg-[#111114] border border-white/[0.08] hover:border-amber-500/40 p-4 flex items-center justify-between gap-3.5 transition-colors group text-right"
           >
             <div className="min-w-0 flex-1">

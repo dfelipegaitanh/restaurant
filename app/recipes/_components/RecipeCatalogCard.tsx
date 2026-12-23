@@ -6,6 +6,7 @@ import type { DifficultyLevel, RecipeGuide } from '@/types/recipes';
 
 interface RecipeCatalogCardProps {
   recipe: RecipeGuide;
+  querySuffix?: string;
 }
 
 const DIFFICULTY_STYLES: Record<DifficultyLevel, string> = {
@@ -15,13 +16,13 @@ const DIFFICULTY_STYLES: Record<DifficultyLevel, string> = {
 };
 
 /** Catalog card linking to the full step-by-step preparation manual of a dish. */
-export function RecipeCatalogCard({ recipe }: RecipeCatalogCardProps) {
+export function RecipeCatalogCard({ recipe, querySuffix = '' }: RecipeCatalogCardProps) {
   const saucesCount = recipe.dressings.length;
   const marinadesCount = recipe.marinades.length;
 
   return (
     <Link
-      href={`/recipes/${recipe.productId}`}
+      href={`/recipes/${recipe.productId}${querySuffix}`}
       className="group flex flex-col rounded-2xl overflow-hidden bg-[#111114] border border-white/[0.08] hover:border-amber-500/45 transition-all duration-200 hover:-translate-y-0.5"
     >
       <div className="relative aspect-[16/10] bg-[#18181b] overflow-hidden">

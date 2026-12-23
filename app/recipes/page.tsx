@@ -1,17 +1,94 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { ALL_RECIPES, filterRecipes, RECIPE_CATEGORIES } from '@/lib/recipes';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  ALL_RECIPES,
+  buildRecipesQuerySuffix,
+  filterRecipes,
+  RECIPE_CATEGORIES,
+} from '@/lib/recipes';
 import type { DifficultyLevel } from '@/types/recipes';
 import { RecipesNavbar } from './_components/RecipesNavbar';
 import { RecipeFiltersBar } from './_components/RecipeFiltersBar';
 import { RecipeCatalogCard } from './_components/RecipeCatalogCard';
 
-/** Catalog page listing all Bistro OS dishes with search, category, and difficulty filters. */
-export default function RecipesCatalogPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-  const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'ALL'>('ALL');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+const VALID_CATEGORY_IDS = new Set<string>(RECIPE_CATEGORIES.map((c) => c.id));
+const VALID_DIFFICULTIES = new Set<DifficultyLevel>(['Fácil', 'Media', 'Avanzada']);
+
+function parseCategoryParam(value: string | null): string {
+  return value && VALID_CATEGORY_IDS.has(value) ? value : 'ALL';
+}
+
+function parseDifficultyParam(value: string | null): DifficultyLevel | 'ALL' {
+  return value && VALID_DIFFICULTIES.has(value as DifficultyLevel)
+    ? (value as DifficultyLevel)
+    : 'ALL';
+}
+
+function RecipesCatalogContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [selectedCategory, setSelectedCategory] = useState<string>(() =>
+    parseCategoryParam(searchParams.get('category'))
+  );
+  const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'ALL'>(() =>
+    parseDifficultyParam(searchParams.get('difficulty'))
+  );
+  const [searchQuery, setSearchQuery] = useState<string>(() => searchParams.get('q') || '');
+
+  // Keep state synced when navigating via browser Back/Forward or navbar links
+  useEffect(() => {
+    const nextCat = parseCategoryParam(searchParams.get('category'));
+    const nextDiff = parseDifficultyParam(searchParams.get('difficulty'));
+    const nextQ = searchParams.get('q') || '';
+    setSelectedCategory((prev) => (prev === nextCat ? prev : nextCat));
+    setSelectedDifficulty((prev) => (prev === nextDiff ? prev : nextDiff));
+    setSearchQuery((prev) => (prev === nextQ ? prev : nextQ));
+  }, [searchParams]);
+
+  const updateUrlFilters = useCallback(
+    (next: { categoryId: string; difficulty: DifficultyLevel | 'ALL'; query: string }) => {
+      const suffix = buildRecipesQuerySuffix(next);
+      router.replace(`/recipes${suffix}`, { scroll: false });
+    },
+    [router]
+  );
+
+  const handleCategoryChange = useCallback(
+    (categoryId: string) => {
+      setSelectedCategory(categoryId);
+      updateUrlFilters({ categoryId, difficulty: selectedDifficulty, query: searchQuery });
+    },
+    [selectedDifficulty, searchQuery, updateUrlFilters]
+  );
+
+  const handleDifficultyChange = useCallback(
+    (difficulty: DifficultyLevel | 'ALL') => {
+      setSelectedDifficulty(difficulty);
+      updateUrlFilters({ categoryId: selectedCategory, difficulty, query: searchQuery });
+    },
+    [selectedCategory, searchQuery, updateUrlFilters]
+  );
+
+  const handleSearchChange = useCallback(
+    (query: string) => {
+      setSearchQuery(query);
+      updateUrlFilters({ categoryId: selectedCategory, difficulty: selectedDifficulty, query });
+    },
+    [selectedCategory, selectedDifficulty, updateUrlFilters]
+  );
+
+  const activeQuerySuffix = useMemo(
+    () =>
+      buildRecipesQuerySuffix({
+        categoryId: selectedCategory,
+        difficulty: selectedDifficulty,
+        query: searchQuery,
+      }),
+    [selectedCategory, selectedDifficulty, searchQuery]
+  );
 
   const matchingWithoutCategory = useMemo(
     () =>
@@ -38,15 +115,16 @@ export default function RecipesCatalogPage() {
     [matchingWithoutCategory, selectedCategory]
   );
 
-  const handleClearFilters = () => {
+  const handleClearFilters = useCallback(() => {
     setSelectedCategory('ALL');
     setSelectedDifficulty('ALL');
     setSearchQuery('');
-  };
+    router.replace('/recipes', { scroll: false });
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-[#09090b] text-neutral-200 flex flex-col">
-      <RecipesNavbar subtitle="Manual de Cocina" />
+      <RecipesNavbar subtitle="Manual de Cocina" recipesHref={`/recipes${activeQuerySuffix}`} />
 
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-8 flex-1">
         {/* Hero */}
@@ -72,9 +150,9 @@ export default function RecipesCatalogPage() {
           selectedCategory={selectedCategory}
           selectedDifficulty={selectedDifficulty}
           searchQuery={searchQuery}
-          onCategoryChange={setSelectedCategory}
-          onDifficultyChange={setSelectedDifficulty}
-          onSearchChange={setSearchQuery}
+          onCategoryChange={handleCategoryChange}
+          onDifficultyChange={handleDifficultyChange}
+          onSearchChange={handleSearchChange}
           onClearFilters={handleClearFilters}
         />
 
@@ -82,7 +160,11 @@ export default function RecipesCatalogPage() {
         {filteredRecipes.length > 0 ? (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredRecipes.map((recipe) => (
-              <RecipeCatalogCard key={recipe.productId} recipe={recipe} />
+              <RecipeCatalogCard
+                key={recipe.productId}
+                recipe={recipe}
+                querySuffix={activeQuerySuffix}
+              />
             ))}
           </section>
         ) : (
@@ -107,5 +189,14 @@ export default function RecipesCatalogPage() {
         Bistro OS — Manual de Cocina & Preparación ({ALL_RECIPES.length} platos documentados)
       </footer>
     </div>
+  );
+}
+
+/** Catalog page listing all Bistro OS dishes with URL-persisted search, category, and difficulty filters. */
+export default function RecipesCatalogPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#09090b]" />}>
+      <RecipesCatalogContent />
+    </Suspense>
   );
 }

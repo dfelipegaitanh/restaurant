@@ -8,6 +8,7 @@ interface RecipeHeroHeaderProps {
   recipe: RecipeGuide;
   servingsMultiplier: number;
   onMultiplierChange: (multiplier: number) => void;
+  backHref?: string;
 }
 
 const DIFFICULTY_STYLES: Record<DifficultyLevel, string> = {
@@ -23,13 +24,14 @@ export function RecipeHeroHeader({
   recipe,
   servingsMultiplier,
   onMultiplierChange,
+  backHref = '/recipes',
 }: RecipeHeroHeaderProps) {
   const scaledServings = recipe.servings * servingsMultiplier;
 
   return (
     <header className="space-y-5">
       <Link
-        href="/recipes"
+        href={backHref}
         className="inline-flex items-center gap-2 text-xs text-neutral-400 hover:text-amber-300 transition-colors min-h-[40px]"
       >
         <span>←</span>

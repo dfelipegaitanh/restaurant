@@ -165,3 +165,26 @@ export function scaleAmount(amount: string, multiplier: number): string {
 
   return amount;
 }
+
+const VALID_DIFFICULTY_FILTERS = new Set<string>(['Fácil', 'Media', 'Avanzada']);
+
+/** Builds a clean query suffix (e.g. `?category=salchipapas&q=bogo`) omitting default values. */
+export function buildRecipesQuerySuffix(filters: {
+  categoryId?: string;
+  difficulty?: string;
+  query?: string;
+}): string {
+  const params = new URLSearchParams();
+  if (filters.categoryId && filters.categoryId !== 'ALL') {
+    params.set('category', filters.categoryId);
+  }
+  if (filters.difficulty && filters.difficulty !== 'ALL' && VALID_DIFFICULTY_FILTERS.has(filters.difficulty)) {
+    params.set('difficulty', filters.difficulty);
+  }
+  const trimmedQuery = filters.query?.trim();
+  if (trimmedQuery) {
+    params.set('q', trimmedQuery);
+  }
+  const serialized = params.toString();
+  return serialized ? `?${serialized}` : '';
+}
