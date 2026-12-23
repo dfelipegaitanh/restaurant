@@ -6,6 +6,7 @@ import type { DifficultyLevel, RecipeCategoryMeta } from '@/types/recipes';
 interface RecipeFiltersBarProps {
   categories: RecipeCategoryMeta[];
   categoryCounts: Record<string, number>;
+  totalMatching: number;
   totalRecipes: number;
   filteredCount: number;
   selectedCategory: string;
@@ -28,6 +29,7 @@ const DIFFICULTIES: Array<{ value: DifficultyLevel | 'ALL'; label: string }> = [
 export function RecipeFiltersBar({
   categories,
   categoryCounts,
+  totalMatching,
   totalRecipes,
   filteredCount,
   selectedCategory,
@@ -98,12 +100,13 @@ export function RecipeFiltersBar({
               selectedCategory === 'ALL' ? 'bg-black/15 text-black' : 'bg-white/[0.08] text-neutral-400'
             }`}
           >
-            {totalRecipes}
+            {totalMatching}
           </span>
         </button>
 
         {categories.map((cat) => {
           const active = selectedCategory === cat.id;
+          const count = categoryCounts[cat.id] || 0;
           return (
             <button
               key={cat.id}
@@ -112,6 +115,8 @@ export function RecipeFiltersBar({
               className={`shrink-0 min-h-[44px] px-4 rounded-xl text-xs font-medium transition-all border flex items-center gap-2 ${
                 active
                   ? 'bg-amber-500 text-black border-amber-400'
+                  : count === 0
+                  ? 'bg-white/[0.02] text-neutral-500 border-white/[0.06] opacity-65 hover:opacity-100 hover:bg-white/[0.05]'
                   : 'bg-white/[0.03] text-neutral-300 border-white/[0.08] hover:bg-white/[0.07]'
               }`}
             >
@@ -122,7 +127,7 @@ export function RecipeFiltersBar({
                   active ? 'bg-black/15 text-black' : 'bg-white/[0.08] text-neutral-400'
                 }`}
               >
-                {categoryCounts[cat.id] || 0}
+                {count}
               </span>
             </button>
           );

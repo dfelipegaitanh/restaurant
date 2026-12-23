@@ -13,22 +13,29 @@ export default function RecipesCatalogPage() {
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'ALL'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const recipe of ALL_RECIPES) {
-      counts[recipe.categoryId] = (counts[recipe.categoryId] || 0) + 1;
-    }
-    return counts;
-  }, []);
-
-  const filteredRecipes = useMemo(
+  const matchingWithoutCategory = useMemo(
     () =>
       filterRecipes({
-        categoryId: selectedCategory,
         difficulty: selectedDifficulty,
         query: searchQuery,
       }),
-    [selectedCategory, selectedDifficulty, searchQuery]
+    [selectedDifficulty, searchQuery]
+  );
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const recipe of matchingWithoutCategory) {
+      counts[recipe.categoryId] = (counts[recipe.categoryId] || 0) + 1;
+    }
+    return counts;
+  }, [matchingWithoutCategory]);
+
+  const filteredRecipes = useMemo(
+    () =>
+      selectedCategory === 'ALL'
+        ? matchingWithoutCategory
+        : matchingWithoutCategory.filter((recipe) => recipe.categoryId === selectedCategory),
+    [matchingWithoutCategory, selectedCategory]
   );
 
   const handleClearFilters = () => {
@@ -59,6 +66,7 @@ export default function RecipesCatalogPage() {
         <RecipeFiltersBar
           categories={RECIPE_CATEGORIES}
           categoryCounts={categoryCounts}
+          totalMatching={matchingWithoutCategory.length}
           totalRecipes={ALL_RECIPES.length}
           filteredCount={filteredRecipes.length}
           selectedCategory={selectedCategory}
