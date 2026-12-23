@@ -25,7 +25,7 @@ declare global {
   var __dbSchemaVersion: number | undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 2;
+const CURRENT_SCHEMA_VERSION = 3;
 
 let cachedClient: DbClient | undefined = globalThis.__dbClientInstance;
 
@@ -153,17 +153,11 @@ async function ensureInitialized(client: DbClient): Promise<void> {
         console.log('⚡ [DB] First boot detected: table categories missing.');
         console.log('⚡ [DB] Auto-initializing PostgreSQL 16 schema and seed data...');
 
-        const basePath = process.cwd();
-        const schemaPath = path.join(basePath, 'lib', 'db', 'schema.sql');
-        const seedPath = path.join(basePath, 'lib', 'db', 'seed.sql');
-
+        const schemaPath = path.join(process.cwd(), 'lib', 'db', 'schema.sql');
         const schemaSql = await fs.readFile(schemaPath, 'utf-8');
         await client.exec(schemaSql);
 
-        const seedSql = await fs.readFile(seedPath, 'utf-8');
-        await client.exec(seedSql);
-
-        console.log('✅ [DB] Auto-initialization completed successfully.');
+        console.log('✅ [DB] Schema initialization completed successfully.');
       }
 
       // Idempotent incremental migrations for existing databases (PGlite / Postgres)
@@ -174,6 +168,12 @@ async function ensureInitialized(client: DbClient): Promise<void> {
         ALTER TABLE order_items ADD COLUMN IF NOT EXISTS combo_parent_id VARCHAR(100) REFERENCES order_items(id) ON DELETE CASCADE;
         CREATE INDEX IF NOT EXISTS idx_order_items_combo_parent ON order_items(combo_parent_id);
       `);
+
+      // Idempotent catalog sync on schema version bump (uses ON CONFLICT DO UPDATE; safe for orders)
+      const seedPath = path.join(process.cwd(), 'lib', 'db', 'seed.sql');
+      const seedSql = await fs.readFile(seedPath, 'utf-8');
+      await client.exec(seedSql);
+
       globalThis.__dbSchemaVersion = CURRENT_SCHEMA_VERSION;
     } catch (err) {
       console.error('❌ [DB] Error during auto-initialization:', err);

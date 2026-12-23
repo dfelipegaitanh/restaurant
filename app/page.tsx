@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ALL_RECIPES } from '@/lib/recipes';
 
 export default function HomePage() {
   const [sseConnected, setSseConnected] = useState<boolean | null>(null);
@@ -165,13 +166,13 @@ export default function HomePage() {
                   Manual de Recetas (/recipes)
                 </h2>
                 <p className="text-xs md:text-sm text-neutral-400 leading-relaxed font-light">
-                  Guía visual paso a paso para los 42 platos: adobos, aderezos de la casa, tiempos con temporizador, señales visuales de cocción y emplatado por capas.
+                  Guía visual paso a paso para los {ALL_RECIPES.length} platos: adobos, aderezos de la casa, tiempos con temporizador, señales visuales de cocción y emplatado por capas.
                 </p>
               </div>
             </div>
 
             <div className="pt-6 mt-6 border-t border-white/[0.06] flex items-center justify-between text-xs">
-              <span className="text-neutral-500 font-mono">42 Platos Paso a Paso</span>
+              <span className="text-neutral-500 font-mono">{ALL_RECIPES.length} Platos Paso a Paso</span>
               <span className="text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-medium">
                 Abrir Manual →
               </span>

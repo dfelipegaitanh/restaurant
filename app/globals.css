@@ -46,3 +46,82 @@ dialog::backdrop {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
+
+/* ============================================================================
+ * Sauce & Marinade Quick-Recipe Hovercard (Interest Invokers + Popover API)
+ * ============================================================================ */
+
+[interestfor] {
+  --interest-delay-start: 0.18s;
+  interest-delay-start: var(--interest-delay-start);
+  --interest-delay-end: 0.12s;
+  interest-delay-end: var(--interest-delay-end);
+}
+
+.sauce-trigger-group:has([interestfor]:is(:interest-source, .interest-source)) [interestfor] {
+  --interest-delay-start: 0s;
+  interest-delay-start: 0s;
+}
+
+@supports not selector(:popover-open) {
+  [popover].sauce-hovercard:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+[popover].sauce-hovercard {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #141418;
+  color: #e5e5e5;
+  border-radius: 1rem;
+  padding: 0;
+  width: min(24rem, calc(100vw - 1.5rem));
+  max-height: min(75vh, 34rem);
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top left;
+}
+
+@supports (position-area: block-end) {
+  [popover].sauce-hovercard {
+    inset: auto;
+    margin: 0.5rem 0 0 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  [popover].sauce-hovercard {
+    position: fixed;
+    inset: auto 0.75rem 0.75rem 0.75rem;
+    margin: 0 auto;
+    width: min(24rem, calc(100vw - 1.5rem));
+    transform-origin: bottom center;
+  }
+}
+
+[popover].sauce-hovercard:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  [popover].sauce-hovercard:popover-open {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover].sauce-hovercard {
+    transition:
+      opacity 0.22s ease,
+      transform 0.22s ease,
+      display 0.22s ease,
+      overlay 0.22s ease;
+    transition-behavior: allow-discrete;
+  }
+}

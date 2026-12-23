@@ -5,6 +5,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'hogao-campesino',
     name: 'Hogao Campesino Tradicional',
     kind: 'aderezo',
+    imageUrl: '/images/bases/hogao-campesino.jpeg',
     yield: '1 taza (rinde para 4-6 platos)',
     shelfLife: '4 días en nevera en frasco de vidrio tapado',
     ingredients: [
@@ -30,6 +31,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'tartara-casa',
     name: 'Salsa Tártara de la Casa',
     kind: 'aderezo',
+    imageUrl: '/images/bases/tartara-casa.jpeg',
     yield: '1 taza (6-8 porciones)',
     shelfLife: '5 días en nevera en recipiente hermético',
     ingredients: [
@@ -55,6 +57,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'suero-cebollino',
     name: 'Suero Costeño al Cebollino',
     kind: 'aderezo',
+    imageUrl: '/images/bases/suero-cebollino.jpeg',
     yield: '3/4 taza (6 porciones)',
     shelfLife: '5 días refrigerado',
     ingredients: [
@@ -76,6 +79,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'salsa-pina-calada',
     name: 'Salsa de Piña Calada',
     kind: 'aderezo',
+    imageUrl: '/images/bases/salsa-pina-calada.jpeg',
     yield: '1 taza (8 porciones)',
     shelfLife: '7 días en nevera en frasco cerrado',
     ingredients: [
@@ -99,6 +103,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'guasacaca-llanera',
     name: 'Guasacaca Cremosa Llanera',
     kind: 'aderezo',
+    imageUrl: '/images/bases/guasacaca-llanera.jpeg',
     yield: '1 taza (6 porciones)',
     shelfLife: '2 días bien tapada con papel vinipel tocando la salsa',
     ingredients: [
@@ -124,6 +129,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'salsa-encocada-pacifico',
     name: 'Salsa Encocada del Pacífico',
     kind: 'aderezo',
+    imageUrl: '/images/bases/salsa-encocada-pacifico.jpeg',
     yield: '1 taza (4 porciones)',
     shelfLife: '2 días en nevera',
     ingredients: [
@@ -149,6 +155,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'aji-mani-pastuso',
     name: 'Ají de Maní Artesanal Pastuso',
     kind: 'aderezo',
+    imageUrl: '/images/bases/aji-mani-pastuso.jpeg',
     yield: '1 taza (6-8 porciones)',
     shelfLife: '4 días refrigerado',
     ingredients: [
@@ -174,6 +181,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'emulsion-lulo-valluno',
     name: 'Emulsión Cítrica de Lulo del Valle',
     kind: 'aderezo',
+    imageUrl: '/images/bases/emulsion-lulo-valluno.jpeg',
     yield: '3/4 taza (6 porciones)',
     shelfLife: '3 días en nevera',
     ingredients: [
@@ -196,6 +204,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'bbq-panela-naranja',
     name: 'BBQ de Panela y Naranja Agria',
     kind: 'aderezo',
+    imageUrl: '/images/bases/bbq-panela-naranja.jpeg',
     yield: '1 taza (6 porciones)',
     shelfLife: '10 días en frasco hermético en nevera',
     ingredients: [
@@ -221,6 +230,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'salsa-ajo-cilantro',
     name: 'Salsa Casera de Ajo y Cilantro',
     kind: 'aderezo',
+    imageUrl: '/images/bases/salsa-ajo-cilantro.jpeg',
     yield: '3/4 taza (6 porciones)',
     shelfLife: '4 días refrigerada',
     ingredients: [
@@ -243,6 +253,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'adobo-criollo-res',
     name: 'Adobo Criollo para Carne de Res',
     kind: 'adobo',
+    imageUrl: '/images/bases/adobo-criollo-res.jpeg',
     yield: 'Para 500g de carne (3 hamburguesas o carne desmechada)',
     restTime: '15-30 minutos (ideal 2 horas refrigerado)',
     shelfLife: '3 días refrigerado antes de usar',
@@ -267,6 +278,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'marinado-suero-pollo',
     name: 'Marinado de Suero y Especias para Pollo Crispy',
     kind: 'adobo',
+    imageUrl: '/images/bases/marinado-suero-pollo.jpeg',
     yield: 'Para 2 pechugas de pollo (300-350g)',
     restTime: 'Mínimo 45 minutos (ideal toda la noche en nevera)',
     shelfLife: 'Usar en máximo 24 horas refrigerado con el pollo crudo',
@@ -292,6 +304,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'salsa-cuatro-quesos',
     name: 'Salsa Cremosa de Cuatro Quesos',
     kind: 'aderezo',
+    imageUrl: '/images/bases/salsa-cuatro-quesos.jpeg',
     yield: '1 taza (4 porciones generosas)',
     shelfLife: '3 días en nevera (recalentar con 1 cda de leche)',
     ingredients: [
@@ -315,6 +328,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'aji-tomate-arbol',
     name: 'Ají de Tomate de Árbol',
     kind: 'aderezo',
+    imageUrl: '/images/bases/aji-tomate-arbol.jpeg',
     yield: '1 taza (8 porciones)',
     shelfLife: '5 días en nevera',
     ingredients: [
@@ -338,6 +352,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'chimichurri-cimarron',
     name: 'Chimichurri de Cilantro Cimarrón',
     kind: 'aderezo',
+    imageUrl: '/images/bases/chimichurri-cimarron.jpeg',
     yield: '3/4 taza (6 porciones)',
     shelfLife: '7 días refrigerado cubierto de aceite',
     ingredients: [
@@ -362,6 +377,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'tartara-santandereana',
     name: 'Tártara Brava Santandereana',
     kind: 'aderezo',
+    imageUrl: '/images/bases/tartara-santandereana.jpeg',
     yield: '3/4 taza (6 porciones)',
     shelfLife: '4 días en nevera',
     ingredients: [
@@ -385,6 +401,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'adobo-barril-llanero',
     name: 'Adobo Criollo para Carne al Barril / Llanera',
     kind: 'adobo',
+    imageUrl: '/images/bases/adobo-barril-llanero.jpeg',
     yield: 'Para 600g de carne de res o cerdo',
     restTime: '30 minutos mínimo (ideal 4 horas)',
     shelfLife: '2 días refrigerado en frasco',
@@ -409,6 +426,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'dip-cafe-caramelo',
     name: 'Dip de Caramelo y Café de Origen',
     kind: 'aderezo',
+    imageUrl: '/images/bases/dip-cafe-caramelo.jpeg',
     yield: '3/4 taza (6 porciones)',
     shelfLife: '5 días en nevera',
     ingredients: [
@@ -430,6 +448,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'mayo-ajo-asado',
     name: 'Emulsión de Ajo Asado',
     kind: 'aderezo',
+    imageUrl: '/images/bases/mayo-ajo-asado.jpeg',
     yield: '1/2 taza (5 porciones)',
     shelfLife: '4 días en nevera',
     ingredients: [
@@ -451,6 +470,7 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     id: 'cebolla-encurtida',
     name: 'Cebolla Morada Encurtida Rápida',
     kind: 'aderezo',
+    imageUrl: '/images/bases/cebolla-encurtida.jpeg',
     yield: '1 frasco pequeño (6-8 porciones)',
     shelfLife: '7 días en nevera',
     ingredients: [
@@ -467,5 +487,89 @@ export const SHARED_BASES: Record<string, SauceOrMarinade> = {
     ],
     beginnerTip:
       'En 15 minutos la cebolla cambia a un color rosado fucsia precioso y pierde lo bravo del crudo.',
+  },
+  'reduccion-bocadillo-aji': {
+    id: 'reduccion-bocadillo-aji',
+    name: 'Reducción de Bocadillo Veleño y Ají Suave',
+    kind: 'aderezo',
+    imageUrl: '/images/bases/reduccion-bocadillo-aji.jpeg',
+    yield: '1/3 taza (3-4 hamburguesas)',
+    shelfLife: '10 días refrigerada',
+    ingredients: [
+      { name: 'Bocadillo veleño en cuadritos', amount: '60g' },
+      { name: 'Agua', amount: '2 cdas' },
+      { name: 'Vinagre de manzana o limón', amount: '1 cdta' },
+      { name: 'Ají en polvo o salsa picante suave', amount: '1 pizca' },
+      { name: 'Sal', amount: '1 pizca' },
+    ],
+    steps: [
+      'En olla pequeña a fuego bajo mezcla bocadillo y agua, aplastando con tenedor mientras se derrite (4-5 min).',
+      'Cuando esté liso y brillante, apaga y añade vinagre/limón, ají y pizca de sal.',
+      'Úsala tibia para que se unte suave y no se endurezca.',
+    ],
+    beginnerTip:
+      'Si se endurece al enfriar, agrega 1 cucharadita de agua caliente y calienta 15 segundos.',
+  },
+  'crema-guascas-rolita': {
+    id: 'crema-guascas-rolita',
+    name: 'Crema Espesa de Guascas',
+    kind: 'aderezo',
+    imageUrl: '/images/bases/crema-guascas-rolita.jpeg',
+    yield: '1/2 taza (3 porciones)',
+    shelfLife: '2 días refrigerada',
+    ingredients: [
+      { name: 'Crema de leche', amount: '1/2 taza' },
+      { name: 'Guascas secas', amount: '1 cdta', note: 'Desmenuzadas entre los dedos' },
+      { name: 'Caldo de pollo o sal', amount: '1 pizca' },
+      { name: 'Pimienta blanca o negra', amount: '1 pizca' },
+    ],
+    steps: [
+      'En olla pequeña calienta la crema de leche a fuego bajo sin hervir.',
+      'Frota las guascas entre las palmas para soltar el aroma y agrégalas a la crema.',
+      'Cocina 4 minutos a fuego mínimo hasta que espese y tome aroma a ajiaco santafereño. Ajusta sal y pimienta.',
+    ],
+    beginnerTip: 'Si hierves la crema fuerte se corta. Solo deja que burbujee suave por los bordes.',
+  },
+  'mayo-trufa-cilantro': {
+    id: 'mayo-trufa-cilantro',
+    name: 'Mayonesa de Trufa Negra y Cilantro',
+    kind: 'aderezo',
+    imageUrl: '/images/bases/mayo-trufa-cilantro.jpeg',
+    yield: '1/2 taza (4 porciones)',
+    shelfLife: '4 días en nevera',
+    ingredients: [
+      { name: 'Mayonesa buena', amount: '1/2 taza' },
+      { name: 'Aceite de trufa negra (unas gotas)', amount: '1/2 cdta', note: 'Es muy potente: mide bien' },
+      { name: 'Cilantro fresco picado fino', amount: '1 cda' },
+      { name: 'Jugo de limón', amount: '1/2 cdta' },
+      { name: 'Pimienta negra recién molida', amount: '1 pizca' },
+    ],
+    steps: [
+      'Mezcla mayonesa, limón y pimienta.',
+      'Añade el aceite de trufa gota a gota probando hasta que huela elegante sin invadir todo.',
+      'Incorpora el cilantro picado y refrigera 10 minutos.',
+    ],
+    beginnerTip:
+      'El aceite de trufa es como perfume fino: 3-4 gotas bastan; si echas una cucharada entera queda incomible.',
+  },
+  'dulce-moras-septima': {
+    id: 'dulce-moras-septima',
+    name: 'Dulce Casero de Moras Silvestres',
+    kind: 'aderezo',
+    imageUrl: '/images/bases/dulce-moras-septima.jpeg',
+    yield: '1/2 taza (4 postres)',
+    shelfLife: '5 días en nevera',
+    ingredients: [
+      { name: 'Moras frescas o congeladas', amount: '1/2 taza' },
+      { name: 'Azúcar', amount: '1.5 cdas' },
+      { name: 'Agua', amount: '1 cda' },
+      { name: 'Jugo de limón', amount: '1/2 cdta' },
+    ],
+    steps: [
+      'Lleva moras, azúcar y agua a olla pequeña a fuego medio-bajo por 5-6 minutos.',
+      'Aplasta la mitad de las moras con cuchara dejando algunos trozos enteros para dar textura.',
+      'Apaga cuando espese y brille, agrega el limón y deja enfriar por completo antes de armar.',
+    ],
+    beginnerTip: 'Nunca pongas el dulce de moras caliente sobre la oblea: la vuelve chiclosa en segundos.',
   },
 };

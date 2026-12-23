@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { SauceOrMarinade } from '@/types/recipes';
+import { SauceQuickHoverCard } from './SauceQuickHoverCard';
 
 interface MarinadesAndDressingsPanelProps {
   marinades: SauceOrMarinade[];
@@ -21,6 +22,8 @@ function SauceCard({ item }: { item: SauceOrMarinade }) {
     <article
       className={`rounded-2xl bg-[#111114] border ${accentBorder} p-5 space-y-4 transition-colors`}
     >
+      {item.imageUrl && <SauceQuickHoverCard item={item} variant="thumbnail" />}
+
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${badgeStyle}`}>
@@ -112,7 +115,7 @@ export function MarinadesAndDressingsPanel({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sauce-trigger-group">
         {marinades.length > 0 && (
           <div className="space-y-4">
             <h3 className="text-sm font-mono uppercase tracking-wider text-amber-300 flex items-center gap-2">

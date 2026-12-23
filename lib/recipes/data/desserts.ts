@@ -24,27 +24,7 @@ export const DESSERT_RECIPES: RecipeGuide[] = [
       { name: 'Jugo de limón', amount: '1/2 cdta', group: 'aderezo' },
     ],
     marinades: [],
-    dressings: [
-      {
-        id: 'dulce-moras-septima',
-        name: 'Dulce Casero de Moras Silvestres',
-        kind: 'aderezo',
-        yield: '1/2 taza (4 postres)',
-        shelfLife: '5 días en nevera',
-        ingredients: [
-          { name: 'Moras frescas o congeladas', amount: '1/2 taza' },
-          { name: 'Azúcar', amount: '1.5 cdas' },
-          { name: 'Agua', amount: '1 cda' },
-          { name: 'Jugo de limón', amount: '1/2 cdta' },
-        ],
-        steps: [
-          'Lleva moras, azúcar y agua a olla pequeña a fuego medio-bajo por 5-6 minutos.',
-          'Aplasta la mitad de las moras con cuchara dejando algunos trozos enteros para dar textura.',
-          'Apaga cuando espese y brille, agrega el limón y deja enfriar por completo antes de armar.',
-        ],
-        beginnerTip: 'Nunca pongas el dulce de moras caliente sobre la oblea: la vuelve chiclosa en segundos.',
-      },
-    ],
+    dressings: [SHARED_BASES['dulce-moras-septima']],
     cookingSteps: [
       {
         stepNumber: 1,

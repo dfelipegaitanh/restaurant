@@ -26,6 +26,7 @@ export interface RecipeIngredient {
   amount: string;
   prepNote?: string;
   group: IngredientGroup;
+  baseId?: string;
 }
 
 export interface SauceIngredient {
@@ -38,6 +39,7 @@ export interface SauceOrMarinade {
   id: string;
   name: string;
   kind: 'adobo' | 'aderezo';
+  imageUrl?: string;
   yield: string;
   restTime?: string;
   shelfLife?: string;

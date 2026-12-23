@@ -2,7 +2,9 @@ import type {
   RecipeCategoryMeta,
   RecipeFilterOptions,
   RecipeGuide,
+  SauceOrMarinade,
 } from '../../types/recipes.ts';
+import { SHARED_BASES } from './data/shared-bases.ts';
 import { BURGER_RECIPES } from './data/burgers.ts';
 import { DOG_RECIPES } from './data/dogs.ts';
 import { SALCHIPAPA_RECIPES } from './data/salchipapas.ts';
@@ -48,6 +50,14 @@ export const RECIPE_CATEGORIES: RecipeCategoryMeta[] = [
     description: 'Oblea deconstruida y churros crocantes con dip de café.',
   },
 ];
+
+export { SHARED_BASES };
+
+export const ALL_SHARED_BASES: SauceOrMarinade[] = Object.values(SHARED_BASES);
+
+export function getSharedBaseById(id: string): SauceOrMarinade | undefined {
+  return SHARED_BASES[id];
+}
 
 export const ALL_RECIPES: RecipeGuide[] = [
   ...BURGER_RECIPES,
