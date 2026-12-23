@@ -12,7 +12,7 @@ build
 next-env.d.ts
 
 # Database local storage
-data/
+/data/
 
 # Misc
 .DS_Store
