@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   ALL_RECIPES,
+  ALL_SHARED_BASES,
   RECIPE_CATEGORIES,
+  buildRecipesQuerySuffix,
   filterRecipes,
   getRecipeByProductId,
   scaleAmount,
@@ -34,7 +36,7 @@ test('covers 100% of product IDs from lib/db/seed.sql without duplicates', () =>
   const seedSql = fs.readFileSync(SEED_SQL_PATH, 'utf8');
   const seedIds = parseSeedProductIds(seedSql);
 
-  assert.equal(seedIds.length, 42, `Expected 42 products in seed.sql, found ${seedIds.length}`);
+  assert.equal(seedIds.length, 58, `Expected 58 products in seed.sql, found ${seedIds.length}`);
   assert.equal(ALL_RECIPES.length, seedIds.length, 'Recipe count should match seed.sql product count');
 
   const recipeIds = ALL_RECIPES.map((r) => r.productId);
@@ -112,11 +114,30 @@ test('every recipe satisfies pedagogical and structural completeness', () => {
   }
 });
 
+test('all shared bases have unique IDs and existing support images inside public/', () => {
+  assert.equal(ALL_SHARED_BASES.length, 25, `Expected 25 shared bases, found ${ALL_SHARED_BASES.length}`);
+  const ids = new Set(ALL_SHARED_BASES.map((b) => b.id));
+  assert.equal(ids.size, ALL_SHARED_BASES.length, 'Duplicate ID found in ALL_SHARED_BASES');
+
+  for (const base of ALL_SHARED_BASES) {
+    assert.equal(
+      base.imageUrl,
+      `/images/bases/${base.id}.jpeg`,
+      `Unexpected imageUrl for shared base ${base.id}`
+    );
+    const fullPath = path.join(PUBLIC_DIR, base.imageUrl.replace(/^\/+/, ''));
+    assert.ok(fs.existsSync(fullPath), `Missing image file for shared base ${base.id}: ${fullPath}`);
+    assert.ok(base.ingredients.length > 0, `Shared base ${base.id} has no ingredients`);
+    assert.ok(base.steps.length > 0, `Shared base ${base.id} has no steps`);
+    assert.ok(base.beginnerTip.trim().length > 0, `Shared base ${base.id} missing beginnerTip`);
+  }
+});
+
 test('all main dishes (burgers, dogs, salchipapas) document at least one marinade or dressing', () => {
   const mainCategories = new Set(['burgers', 'dogs', 'salchipapas']);
   const mainRecipes = ALL_RECIPES.filter((r) => mainCategories.has(r.categoryId));
 
-  assert.equal(mainRecipes.length, 31, 'Expected 31 main dishes');
+  assert.equal(mainRecipes.length, 47, 'Expected 47 main dishes (16 burgers, 15 dogs, 16 salchipapas)');
 
   for (const recipe of mainRecipes) {
     const sauces = [...recipe.marinades, ...recipe.dressings];
@@ -135,7 +156,13 @@ test('all main dishes (burgers, dogs, salchipapas) document at least one marinad
 
 test('filterRecipes filters by category, difficulty, and accent-insensitive text', () => {
   const burgers = filterRecipes({ categoryId: 'burgers' });
-  assert.equal(burgers.length, 11);
+  assert.equal(burgers.length, 16);
+
+  const dogs = filterRecipes({ categoryId: 'dogs' });
+  assert.equal(dogs.length, 15);
+
+  const salchipapas = filterRecipes({ categoryId: 'salchipapas' });
+  assert.equal(salchipapas.length, 16);
 
   const easyDrinks = filterRecipes({ categoryId: 'drinks', difficulty: 'Fácil' });
   assert.equal(easyDrinks.length, 5);
@@ -143,10 +170,30 @@ test('filterRecipes filters by category, difficulty, and accent-insensitive text
   const hogaoMatches = filterRecipes({ query: 'hogao' });
   assert.ok(hogaoMatches.length >= 4, 'Expected multiple recipes matching hogao');
 
+  const bogoMatches = filterRecipes({ query: 'bogo' });
+  assert.ok(bogoMatches.some((r) => r.productId === 'bogotana-clasica'));
+  assert.ok(bogoMatches.some((r) => r.productId === 'salchipapa-bogotana-mixta'));
+
   const noAccentMatch = filterRecipes({ query: 'pina' });
   assert.ok(
     noAccentMatch.some((r) => r.productId === 'callejero-monumental'),
     'Search without accents should match piña sauces'
+  );
+});
+
+test('buildRecipesQuerySuffix omits defaults and encodes active filters', () => {
+  assert.equal(buildRecipesQuerySuffix({}), '');
+  assert.equal(
+    buildRecipesQuerySuffix({ categoryId: 'ALL', difficulty: 'ALL', query: '   ' }),
+    ''
+  );
+  assert.equal(
+    buildRecipesQuerySuffix({ categoryId: 'salchipapas', difficulty: 'Media', query: 'bogo' }),
+    '?category=salchipapas&difficulty=Media&q=bogo'
+  );
+  assert.equal(
+    buildRecipesQuerySuffix({ categoryId: 'salchipapas', difficulty: 'Invalid', query: '' }),
+    '?category=salchipapas'
   );
 });
 
