@@ -36,7 +36,7 @@ test('covers 100% of product IDs from lib/db/seed.sql without duplicates', () =>
   const seedSql = fs.readFileSync(SEED_SQL_PATH, 'utf8');
   const seedIds = parseSeedProductIds(seedSql);
 
-  assert.equal(seedIds.length, 58, `Expected 58 products in seed.sql, found ${seedIds.length}`);
+  assert.equal(seedIds.length, 68, `Expected 68 products in seed.sql, found ${seedIds.length}`);
   assert.equal(ALL_RECIPES.length, seedIds.length, 'Recipe count should match seed.sql product count');
 
   const recipeIds = ALL_RECIPES.map((r) => r.productId);
@@ -115,7 +115,7 @@ test('every recipe satisfies pedagogical and structural completeness', () => {
 });
 
 test('all shared bases have unique IDs and existing support images inside public/', () => {
-  assert.equal(ALL_SHARED_BASES.length, 25, `Expected 25 shared bases, found ${ALL_SHARED_BASES.length}`);
+  assert.equal(ALL_SHARED_BASES.length, 30, `Expected 30 shared bases, found ${ALL_SHARED_BASES.length}`);
   const ids = new Set(ALL_SHARED_BASES.map((b) => b.id));
   assert.equal(ids.size, ALL_SHARED_BASES.length, 'Duplicate ID found in ALL_SHARED_BASES');
 
@@ -133,11 +133,37 @@ test('all shared bases have unique IDs and existing support images inside public
   }
 });
 
-test('all main dishes (burgers, dogs, salchipapas) document at least one marinade or dressing', () => {
-  const mainCategories = new Set(['burgers', 'dogs', 'salchipapas']);
+test('all pizza recipes exclude onion, pineapple, and veggie toppings', () => {
+  const pizzas = filterRecipes({ categoryId: 'pizzas' });
+  assert.equal(pizzas.length, 10, `Expected 10 pizzas, found ${pizzas.length}`);
+
+  const forbiddenTerms = ['piña', 'pineapple', 'champiñón', 'champiñon', 'hongo', 'portobello', 'aceituna', 'pimentón', 'pimenton', 'espinaca', 'rúgula', 'rugula', 'brócoli', 'brocoli'];
+  for (const pizza of pizzas) {
+    assert.ok((pizza.doughs || []).length >= 1, `Pizza ${pizza.productId} must document its dough`);
+    assert.ok(pizza.dressings.length >= 1, `Pizza ${pizza.productId} must document sauces/dressings`);
+
+    const ingredientNames = [
+      ...pizza.ingredients.map((i) => i.name),
+      ...(pizza.doughs || []).flatMap((d) => d.ingredients.map((i) => i.name)),
+      ...pizza.marinades.flatMap((m) => m.ingredients.map((i) => i.name)),
+      ...pizza.dressings.flatMap((d) => d.ingredients.map((i) => i.name)),
+    ];
+
+    for (const name of ingredientNames) {
+      const lower = name.toLowerCase();
+      assert.ok(!lower.includes('cebolla'), `Pizza ${pizza.productId} ingredient contains cebolla: ${name}`);
+      for (const term of forbiddenTerms) {
+        assert.ok(!lower.includes(term), `Pizza ${pizza.productId} ingredient contains forbidden term "${term}": ${name}`);
+      }
+    }
+  }
+});
+
+test('all main dishes (burgers, dogs, salchipapas, pizzas) document at least one marinade or dressing', () => {
+  const mainCategories = new Set(['burgers', 'dogs', 'salchipapas', 'pizzas']);
   const mainRecipes = ALL_RECIPES.filter((r) => mainCategories.has(r.categoryId));
 
-  assert.equal(mainRecipes.length, 47, 'Expected 47 main dishes (16 burgers, 15 dogs, 16 salchipapas)');
+  assert.equal(mainRecipes.length, 57, 'Expected 57 main dishes (16 burgers, 15 dogs, 16 salchipapas, 10 pizzas)');
 
   for (const recipe of mainRecipes) {
     const sauces = [...recipe.marinades, ...recipe.dressings];
@@ -163,6 +189,9 @@ test('filterRecipes filters by category, difficulty, and accent-insensitive text
 
   const salchipapas = filterRecipes({ categoryId: 'salchipapas' });
   assert.equal(salchipapas.length, 16);
+
+  const pizzas = filterRecipes({ categoryId: 'pizzas' });
+  assert.equal(pizzas.length, 10);
 
   const easyDrinks = filterRecipes({ categoryId: 'drinks', difficulty: 'Fácil' });
   assert.equal(easyDrinks.length, 5);
