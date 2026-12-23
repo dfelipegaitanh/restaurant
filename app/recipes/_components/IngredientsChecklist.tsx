@@ -2,15 +2,13 @@
 
 import React from 'react';
 import { scaleAmount } from '@/lib/recipes';
-import type { IngredientGroup, RecipeIngredient, SauceOrMarinade } from '@/types/recipes';
-import { SauceQuickHoverCard } from './SauceQuickHoverCard';
+import type { IngredientGroup, RecipeIngredient } from '@/types/recipes';
 
 interface IngredientsChecklistProps {
   ingredients: RecipeIngredient[];
   checkedIngredients: Set<string>;
   servingsMultiplier: number;
   onToggleIngredient: (key: string) => void;
-  sauces?: SauceOrMarinade[];
 }
 
 const GROUP_META: Record<IngredientGroup, { label: string; icon: string }> = {
@@ -37,7 +35,6 @@ export function IngredientsChecklist({
   checkedIngredients,
   servingsMultiplier,
   onToggleIngredient,
-  sauces = [],
 }: IngredientsChecklistProps) {
   const totalCount = ingredients.length;
   const doneCount = ingredients.reduce((acc, ing, idx) => {
@@ -76,24 +73,6 @@ export function IngredientsChecklist({
           </div>
         </div>
       </div>
-
-      {sauces.length > 0 && (
-        <div className="rounded-2xl bg-[#111114] border border-white/[0.08] p-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-300">
-              ⚡ Salsas y adobos de este plato — pasa el cursor o toca para receta rápida
-            </span>
-            <span className="text-[11px] font-mono text-neutral-500">
-              {sauces.length} {sauces.length === 1 ? 'base' : 'bases'}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2 sauce-trigger-group">
-            {sauces.map((sauce) => (
-              <SauceQuickHoverCard key={sauce.id} item={sauce} variant="pill" />
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {GROUP_ORDER.map((group) => {

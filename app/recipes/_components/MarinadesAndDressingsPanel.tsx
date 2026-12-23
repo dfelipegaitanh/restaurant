@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import type { SauceOrMarinade } from '@/types/recipes';
-import { SauceQuickHoverCard } from './SauceQuickHoverCard';
 
 interface MarinadesAndDressingsPanelProps {
   marinades: SauceOrMarinade[];
@@ -22,7 +22,16 @@ function SauceCard({ item }: { item: SauceOrMarinade }) {
     <article
       className={`rounded-2xl bg-[#111114] border ${accentBorder} p-5 space-y-4 transition-colors`}
     >
-      {item.imageUrl && <SauceQuickHoverCard item={item} variant="thumbnail" />}
+      {item.imageUrl && (
+        <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#18181b] border border-white/[0.08]">
+          <img
+            src={item.imageUrl}
+            alt={`Referencia visual de ${item.name}`}
+            loading="lazy"
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )}
 
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -103,19 +112,27 @@ export function MarinadesAndDressingsPanel({
 
   return (
     <section id="salsas" className="space-y-5 scroll-mt-24">
-      <div>
-        <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
-          Sabor de la casa
-        </span>
-        <h2 className="text-2xl sm:text-3xl font-serif text-white mt-0.5">
-          Adobos, marinados y aderezos
-        </h2>
-        <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-          Prepáralos antes de prender la sartén principal. Casi todos se pueden hacer con horas o días de anticipación y guardar en la nevera.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
+            Sabor de la casa
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-serif text-white mt-0.5">
+            Adobos, marinados y aderezos
+          </h2>
+          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+            Prepáralos antes de prender la sartén principal. Casi todos se pueden hacer con horas o días de anticipación y guardar en la nevera.
+          </p>
+        </div>
+        <Link
+          href="/recipes/bases"
+          className="text-xs font-mono text-emerald-300 hover:text-emerald-200 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 shrink-0 self-start sm:self-auto transition-colors"
+        >
+          Ver todas en Salsas & Bases →
+        </Link>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sauce-trigger-group">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {marinades.length > 0 && (
           <div className="space-y-4">
             <h3 className="text-sm font-mono uppercase tracking-wider text-amber-300 flex items-center gap-2">

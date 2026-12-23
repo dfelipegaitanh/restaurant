@@ -75,8 +75,8 @@ dialog::backdrop {
   color: #e5e5e5;
   border-radius: 1rem;
   padding: 0;
-  width: min(24rem, calc(100vw - 1.5rem));
-  max-height: min(75vh, 34rem);
+  width: min(22rem, calc(100vw - 1.5rem));
+  max-height: min(70vh, 28rem);
   overflow-y: auto;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
   opacity: 0;

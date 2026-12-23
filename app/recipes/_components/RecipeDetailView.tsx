@@ -135,7 +135,6 @@ export function RecipeDetailView({
               checkedIngredients={checkedIngredients}
               servingsMultiplier={servingsMultiplier}
               onToggleIngredient={toggleIngredient}
-              sauces={[...recipe.marinades, ...recipe.dressings]}
             />
           )}
 

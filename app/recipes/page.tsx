@@ -1,27 +1,17 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ALL_RECIPES, ALL_SHARED_BASES, filterRecipes, RECIPE_CATEGORIES } from '@/lib/recipes';
+import { ALL_RECIPES, filterRecipes, RECIPE_CATEGORIES } from '@/lib/recipes';
 import type { DifficultyLevel } from '@/types/recipes';
 import { RecipesNavbar } from './_components/RecipesNavbar';
 import { RecipeFiltersBar } from './_components/RecipeFiltersBar';
 import { RecipeCatalogCard } from './_components/RecipeCatalogCard';
-import { SauceQuickHoverCard } from './_components/SauceQuickHoverCard';
 
-/** Catalog page listing all Bistro OS dishes and quick-preview house bases with filters. */
+/** Catalog page listing all Bistro OS dishes with search, category, and difficulty filters. */
 export default function RecipesCatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'ALL'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [baseKindFilter, setBaseKindFilter] = useState<'ALL' | 'adobo' | 'aderezo'>('ALL');
-
-  const visibleBases = useMemo(
-    () =>
-      baseKindFilter === 'ALL'
-        ? ALL_SHARED_BASES
-        : ALL_SHARED_BASES.filter((base) => base.kind === baseKindFilter),
-    [baseKindFilter]
-  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -79,49 +69,6 @@ export default function RecipesCatalogPage() {
           onSearchChange={setSearchQuery}
           onClearFilters={handleClearFilters}
         />
-
-        {/* House Bases Quick-Recipe Library */}
-        <section className="rounded-2xl bg-[#111114] border border-white/[0.08] p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
-                Biblioteca rápida
-              </span>
-              <h2 className="text-xl sm:text-2xl font-serif text-white mt-0.5">
-                Salsas, Adobos & Bases de la Casa ({ALL_SHARED_BASES.length})
-              </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                Pasa el cursor o toca cualquier base para ver la foto de textura esperada y su receta rápida.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {([
-                { id: 'ALL', label: `Todas (${ALL_SHARED_BASES.length})` },
-                { id: 'adobo', label: '🧂 Adobos' },
-                { id: 'aderezo', label: '🥣 Aderezos' },
-              ] as const).map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setBaseKindFilter(option.id)}
-                  className={`min-h-[38px] px-3 rounded-xl text-[11px] font-mono border transition-colors ${
-                    baseKindFilter === option.id
-                      ? 'bg-amber-500 text-black border-amber-400 font-semibold'
-                      : 'bg-[#09090b] text-neutral-300 border-white/[0.08] hover:border-amber-500/40'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 sauce-trigger-group">
-            {visibleBases.map((base) => (
-              <SauceQuickHoverCard key={base.id} item={base} variant="pill" />
-            ))}
-          </div>
-        </section>
 
         {/* Grid */}
         {filteredRecipes.length > 0 ? (
