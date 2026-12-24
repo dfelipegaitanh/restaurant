@@ -85,11 +85,15 @@ flowchart LR
   **Scope:** Concurrency, data integrity, and network resilience.  
   **Technical Responsibilities:** Validates system behavior under hostile restaurant conditions—burst double-submit tests (5 rapid clicks confirming only 1 order is persisted), modifier/pricing consistency, and client state recovery across mid-order network drops.
 
-### 2. Automated Architecture Auditor (`.agents/rules/`)
+### 2. Automated Rules (`.agents/rules/`)
 
 - **`auditor_arquitectura`** ([`auditor_arquitectura.md`](.agents/rules/auditor_arquitectura.md))  
   **Scope:** Structural code reviews and architectural coherence.  
   **Technical Responsibilities:** Invoked after structural refactors or on demand to audit component modularity, Next.js App Router boundaries (Server vs. Client components, pure domain hooks), end-to-end state coherence (`kiosk -> DB -> KDS`), atomic database mutations, and touch UX performance. Explicitly excludes security/auth and test-suite audits during rapid prototyping.
+
+- **`sync_readme`** ([`sync_readme.md`](.agents/rules/sync_readme.md))  
+  **Scope:** Keeping `README.md` aligned with significant codebase changes.  
+  **Technical Responsibilities:** Automatically updates only the affected sections of `README.md` (in English) whenever routes, APIs, DB schema/version, catalog/base counts, key business rules, scripts, or `.agents/` rules change—skipping minor CSS, copy, or internal refactors.
 
 ### 3. Multi-Agent Teamwork Workspace (`.agents/teamwork/`)
 
